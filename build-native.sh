@@ -47,16 +47,4 @@ fi
 cp "$CPP_LIB" "$JNI_DIR/arm64-v8a/libwin_cpp.so"
 
 echo "Native outputs:"
-<<<<<<< HEAD
-<<<<<<< HEAD
-<<<<<<< HEAD
 ls -lh "$JNI_DIR/arm64-v8a/libcore.so" "$JNI_DIR/arm64-v8a/libwin_cpp.so"
-=======
-ls -lh "$JNI_DIR/arm64-v8a/libcore.so" "$JNI_DIR/arm64-v8a/libwin_cpp.so"
->>>>>>> branch 'main' of https://github.com/khenzzlolls/WinDroid.git
-=======
-ls -lh "$JNI_DIR/arm64-v8a/libcore.so" "$JNI_DIR/arm64-v8a/libwin_cpp.so"
->>>>>>> branch 'main' of https://github.com/khenzzlolls/WinDroid.git
-=======
-ls -lh "$JNI_DIR/arm64-v8a/libcore.so" "$JNI_DIR/arm64-v8a/libwin_cpp.so"
->>>>>>> branch 'main' of https://github.com/khenzzlolls/WinDroid.git
