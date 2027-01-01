@@ -2,16 +2,4 @@
 <layer-list xmlns:android="http://schemas.android.com/apk/res/android">
     <item android:drawable="@drawable/ic_launcher_background"/>
     <item android:drawable="@drawable/ic_launcher_foreground"/>
-<<<<<<< HEAD
-<<<<<<< HEAD
-<<<<<<< HEAD
 </layer-list>
-=======
-</layer-list>
->>>>>>> branch 'main' of https://github.com/khenzzlolls/WinDroid.git
-=======
-</layer-list>
->>>>>>> branch 'main' of https://github.com/khenzzlolls/WinDroid.git
-=======
-</layer-list>
->>>>>>> branch 'main' of https://github.com/khenzzlolls/WinDroid.git
