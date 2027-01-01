@@ -26,14 +26,14 @@ The project brings Android application code and native components together throu
 | --- | --- |
 | Kotlin | Android application |
 | JNI | Kotlin-to-native interface |
-| Rust | Project-owned native core (\`libcore.so\`) |
-| C / C++ | Native component (\`libwin_cpp.so\`) |
+| Rust | Project-owned native core (`libcore.so`) |
+| C / C++ | Native component (`libwin_cpp.so`) |
 | CMake and Cargo | Native build tooling |
 | GitHub Actions | Automated build workflow |
 
 ## Build
 
-The CI workflow is defined in [\`.github/workflows/build.yml\`](.github/workflows/build.yml).
+The CI workflow is defined in [`.github/workflows/build.yml`](.github/workflows/build.yml).
 
 To check the latest build or download available artifacts, open the [GitHub Actions page](https://github.com/khenzzlolls/WinDroid/actions).
 
@@ -43,41 +43,41 @@ To check the latest build or download available artifacts, open the [GitHub Acti
 - Android SDK Platform 34
 - Android NDK r27c
 - CMake 3.22.1
-- Rust stable with the \`aarch64-linux-android\` target
-- \`cargo-ndk\`
+- Rust stable with the `aarch64-linux-android` target
+- `cargo-ndk`
 - Gradle 8.13
 
 ### Build native libraries
 
-Set \`ANDROID_NDK_HOME\` to your Android NDK directory, then run:
+Set `ANDROID_NDK_HOME` to your Android NDK directory, then run:
 
-\`\`\`bash
+```bash
 cargo install cargo-ndk --locked
 chmod +x ./build-native.sh
 ./build-native.sh
-\`\`\`
+```
 
 The script is intended to produce:
 
-\`\`\`text
+```text
 app/src/main/jniLibs/arm64-v8a/
 ├── libcore.so
 └── libwin_cpp.so
-\`\`\`
+```
 
 ### Build the debug APK
 
 With the Android SDK configured and Gradle 8.13 available:
 
-\`\`\`bash
+```bash
 gradle --no-daemon :app:assembleDebug
-\`\`\`
+```
 
-The APK is generated under \`app/build/outputs/apk/debug/\`. This is a development build, not a production release.
+The APK is generated under `app/build/outputs/apk/debug/`. This is a development build, not a production release.
 
 ## Repository layout
 
-\`\`\`text
+```text
 WinDroid/
 ├── .github/workflows/   # GitHub Actions
 ├── app/                 # Android application
@@ -89,7 +89,7 @@ WinDroid/
 ├── build-native.sh      # Native build script
 ├── build.gradle.kts
 └── settings.gradle.kts
-\`\`\`
+```
 
 ## Current status
 
@@ -111,5 +111,6 @@ WinDroid is an independent experimental project and is not affiliated with, endo
 ---
 
 <p align="center">
+  <strong>Created by <a href="https://github.com/khenzzlolls">Khenz</a></strong><br>
   <sub>WinDroid · Android ARM64 virtualisation research</sub>
 </p>
