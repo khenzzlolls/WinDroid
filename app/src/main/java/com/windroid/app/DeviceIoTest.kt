@@ -113,16 +113,4 @@ object DeviceIoTest {
     /** Legacy InputManager is kept available for callers that want raw device metadata. */
     fun inputManager(context: Context): InputManager? =
         context.getSystemService(Context.INPUT_SERVICE) as? InputManager
-<<<<<<< HEAD
-<<<<<<< HEAD
-<<<<<<< HEAD
 }
-=======
-}
->>>>>>> branch 'main' of https://github.com/khenzzlolls/WinDroid.git
-=======
-}
->>>>>>> branch 'main' of https://github.com/khenzzlolls/WinDroid.git
-=======
-}
->>>>>>> branch 'main' of https://github.com/khenzzlolls/WinDroid.git
