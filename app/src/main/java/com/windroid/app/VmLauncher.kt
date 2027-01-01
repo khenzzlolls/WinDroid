@@ -12,7 +12,11 @@ object VmLauncher {
         if (totalMb < 3000L || availableMb < 1152L) return 0L
         val reserve = if (totalMb <= 4608L) 896L else 1024L
         val byAvailable = availableMb - reserve
-        val byTotal = totalMb * if (totalMb <= 4608L) 28L else 35L / 100L
+        // Apply the percentage to the whole product. Keep parentheses here:
+        // without them, Kotlin would divide only the 35% branch and the 28%
+        // branch could massively over-allocate guest RAM.
+        val percent = if (totalMb <= 4608L) 28L else 35L
+        val byTotal = (totalMb * percent) / 100L
         val budget = min(byAvailable, byTotal)
         return if (budget < 768L) 0L else min(budget, 2048L)
     }
@@ -109,7 +113,19 @@ object VmLauncher {
         if (guestRam < 768L) {
             return "RAM bebas terlalu sedikit untuk menjalankan VM. Tutup aplikasi berat lalu coba lagi."
         }
-        val cpus = (Runtime.getRuntime().availableProcessors() - 1).coerceIn(1, 4)
+        // Keep at least one host core free and scale guest vCPUs with its RAM.
+        // More vCPUs than the guest's memory budget can use often increases host
+        // contention on phones instead of improving TCG throughput.
+        val ramCpuLimit = when {
+            guestRam < 1024L -> 1
+            guestRam < 1536L -> 2
+            guestRam < 2048L -> 3
+            else -> 4
+        }
+        val cpus = min(
+            (Runtime.getRuntime().availableProcessors() - 1).coerceAtLeast(1),
+            ramCpuLimit
+        )
         val profileName = "Otomatis"
         val pcDir = WinDroidStorage.pcDir(context)
         val freeBytes = StatFs(pcDir.absolutePath).availableBytes
