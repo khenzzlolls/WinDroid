@@ -27,7 +27,31 @@ class WindowsActivity : Activity() {
         list = findViewById(R.id.vmListContainer)
         empty = findViewById(R.id.vmEmptyText)
         findViewById<Button>(R.id.createVmButton).setOnClickListener { showCreateDialog() }
+        findViewById<Button>(R.id.windowsLicenseButton).setOnClickListener { showLicenseHelp() }
         renderList()
+    }
+
+    private fun showLicenseHelp() {
+        AlertDialog.Builder(this)
+            .setTitle("Lisensi Windows & akun Microsoft")
+            .setMessage(
+                "Untuk menghubungkan lisensi digital ke akun Microsoft, lakukan dari dalam desktop Windows VM:\n\n" +
+                "1. Pastikan Windows VM tersambung ke internet.\n" +
+                "2. Buka Settings > System > Activation.\n" +
+                "3. Periksa status Activation. Jika tersedia, pilih Add an account lalu masuk dengan akun Microsoft yang memiliki lisensi digital.\n" +
+                "4. Jika lisensi sudah tertaut, jalankan Activation troubleshooter dan pilih perubahan perangkat keras hanya jika memang relevan.\n\n" +
+                "Masuk dengan akun Microsoft saja tidak memberi lisensi Windows. Edisi Windows harus cocok dengan lisensi yang dimiliki. WinDroid tidak mengaktifkan Windows secara otomatis dan tidak meminta kata sandi akun."
+            )
+            .setPositiveButton("Mengerti", null)
+            .setNeutralButton("Buka akun Microsoft") { _, _ ->
+                try {
+                    startActivity(Intent(Intent.ACTION_VIEW, android.net.Uri.parse("https://account.microsoft.com/devices")))
+                } catch (_: Exception) {
+                    AlertDialog.Builder(this).setMessage("Browser tidak tersedia. Buka https://account.microsoft.com/devices secara manual.")
+                        .setPositiveButton("OK", null).show()
+                }
+            }
+            .show()
     }
 
     private fun showCreateDialog() {
@@ -153,13 +177,6 @@ class WindowsActivity : Activity() {
         }
         prefs.edit().putString("items", next.toString()).apply()
     }
-<<<<<<< HEAD
-<<<<<<< HEAD
-<<<<<<< HEAD
-}
-=======
-}
->>>>>>> branch 'main' of https://github.com/khenzzlolls/WinDroid.git
 =======
 }
 >>>>>>> branch 'main' of https://github.com/khenzzlolls/WinDroid.git
