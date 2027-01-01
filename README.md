@@ -1,210 +1,115 @@
-<div align="center">
-
 # WinDroid
 
-**Explore Windows ARM64 virtualisation on Android.**
+**Windows ARM64 virtualisation experiments, built around Android.**
 
-An experimental Android application project combining Kotlin, Rust, C/C++ and QEMU-related native components to investigate running Windows ARM64 virtual machines on supported Android devices.
+WinDroid is an experimental Android project exploring the integration of Kotlin, Rust, C/C++ and native virtualisation components to manage Windows ARM64 virtual machines on Android devices.
 
-<p>
-  <a href="https://github.com/khenzzlolls/WinDroid/actions/workflows/build.yml"><img src="https://img.shields.io/github/actions/workflow/status/khenzzlolls/WinDroid/build.yml?branch=main&style=for-the-badge&label=CI" alt="CI status"></a>
-  <img src="https://img.shields.io/badge/Android-ARM64-3DDC84?style=for-the-badge&logo=android&logoColor=white" alt="Android ARM64">
-  <img src="https://img.shields.io/badge/Stage-Experimental-orange?style=for-the-badge" alt="Experimental">
+<p align="center">
+  <a href="https://github.com/khenzzlolls/WinDroid/actions/workflows/build.yml">
+    <img src="https://img.shields.io/github/actions/workflow/status/khenzzlolls/WinDroid/build.yml?branch=main&label=build&logo=githubactions&logoColor=white" alt="Build status">
+  </a>
+  <img src="https://img.shields.io/badge/platform-Android%20ARM64-3DDC84?logo=android&logoColor=white" alt="Android ARM64">
+  <img src="https://img.shields.io/badge/status-experimental-orange" alt="Experimental">
 </p>
-
-[Overview](#overview) · [Features](#project-focus) · [Build](#build) · [Architecture](#architecture) · [Contributing](#contributing)
-
-</div>
 
 ---
 
-## Overview
+## About
 
-WinDroid is an experimental Android project focused on managing and exploring Windows ARM64 virtual machines from an Android device. The application combines Android UI components with native libraries and JNI integration.
+The project brings Android application code and native components together through JNI. Its current development work focuses on the Android app, project-owned Rust and C/C++ libraries, and ARM64 build automation.
 
-The goal is to provide a single Android-facing project for VM setup, downloads, management and display, while keeping performance-sensitive components in native code.
+**WinDroid is experimental.** A successful APK build does not mean that a Windows virtual machine can already boot or run correctly.
 
-> **Project status:** Experimental. Build infrastructure and native integration are still being developed. An APK compiling successfully does not mean Windows can already boot or run reliably.
+## Project components
 
-## Project focus
-
-- **Android interface** — application screens for setup, downloads and VM interaction.
-- **Native integration** — connect Kotlin and native components through JNI.
-- **Rust core** — build the project-owned `libcore.so` library for Android ARM64.
-- **C/C++ components** — build the project-owned `libwin_cpp.so` library using CMake.
-- **ARM64 packaging** — package native shared libraries under Android's `arm64-v8a` ABI.
-- **Automated builds** — use GitHub Actions to build and publish development artifacts.
-
-Features listed here describe the repository's development goals and build components; they are not a claim that every VM feature is complete or working.
-
-## Development status
-
-| Component | Status / scope |
+| Area | Role |
 | --- | --- |
-| Android application | Kotlin application module is present |
-| Rust native library | Build configured for `libcore.so` |
-| C/C++ native library | Build configured for `libwin_cpp.so` |
-| Native dependencies | ARM64 shared-library directory is present; not every third-party library is built from source here |
-| CI pipeline | GitHub Actions workflow is configured for native libraries and a debug APK |
-| Windows guest boot | Not yet confirmed across supported devices |
-| Hardware acceleration and peripherals | Device-dependent; requires validation |
+| Kotlin | Android application |
+| JNI | Kotlin-to-native interface |
+| Rust | Project-owned native core (\`libcore.so\`) |
+| C / C++ | Native component (\`libwin_cpp.so\`) |
+| CMake and Cargo | Native build tooling |
+| GitHub Actions | Automated build workflow |
 
-Check the [Actions page](https://github.com/khenzzlolls/WinDroid/actions) for the latest build result. Only a completed successful workflow should be considered a passing CI build.
+## Build
 
-## Architecture
+The CI workflow is defined in [\`.github/workflows/build.yml\`](.github/workflows/build.yml).
 
-At a high level, the project is organised into three layers:
+To check the latest build or download available artifacts, open the [GitHub Actions page](https://github.com/khenzzlolls/WinDroid/actions).
 
-```text
-┌──────────────────────────────────────┐
-│          Android application         │
-│        Kotlin · Activities · UI      │
-├──────────────────────────────────────┤
-│          Native interface            │
-│                 JNI                  │
-├───────────────────┬──────────────────┤
-│     Rust core     │    C / C++       │
-│    libcore.so     │   libwin_cpp.so  │
-├───────────────────┴──────────────────┤
-│   ARM64 native dependencies / VM     │
-│       components and integration     │
-└──────────────────────────────────────┘
-```
-
-This is a conceptual overview of the intended integration, not a guarantee that every layer is fully implemented or operational.
-
-## Requirements
-
-### Target device
-
-- Android device using the **ARM64 (`arm64-v8a`)** ABI.
-- Android version compatible with the app's configured minimum SDK.
-- Sufficient available memory and storage for the application and any guest OS files.
-- VM compatibility depends on the device's processor, Android kernel and native dependencies.
-
-### Development environment
+### Build requirements
 
 - JDK 17
 - Android SDK Platform 34
 - Android NDK r27c
 - CMake 3.22.1
-- Rust stable
-- Rust target `aarch64-linux-android`
-- `cargo-ndk`
-- Gradle 8.13 (for the documented local Gradle command)
+- Rust stable with the \`aarch64-linux-android\` target
+- \`cargo-ndk\`
+- Gradle 8.13
 
-## Build
+### Build native libraries
 
-### Option 1 — GitHub Actions
+Set \`ANDROID_NDK_HOME\` to your Android NDK directory, then run:
 
-The repository includes an automated workflow at [`.github/workflows/build.yml`](.github/workflows/build.yml).
-
-1. Open the [Actions tab](https://github.com/khenzzlolls/WinDroid/actions).
-2. Select **Build WinDroid Android ARM64**.
-3. Choose **Run workflow** when manual execution is available.
-4. Open the latest run and inspect the job logs.
-5. When the workflow succeeds, download the generated artifacts from that run.
-
-The workflow is intended to build the Rust and C++ native libraries, verify the ARM64 outputs, assemble a debug APK and upload the resulting artifacts. A queued or running workflow is not a successful build.
-
-### Option 2 — Build native libraries locally
-
-Install the native build requirements, then set the Android NDK location:
-
-```bash
-export ANDROID_NDK_HOME=/path/to/android-ndk
+\`\`\`bash
 cargo install cargo-ndk --locked
 chmod +x ./build-native.sh
 ./build-native.sh
-```
+\`\`\`
 
-Expected project-owned native outputs:
+The script is intended to produce:
 
-```text
-app/src/main/jniLibs/arm64-v8a/libcore.so
-app/src/main/jniLibs/arm64-v8a/libwin_cpp.so
-```
+\`\`\`text
+app/src/main/jniLibs/arm64-v8a/
+├── libcore.so
+└── libwin_cpp.so
+\`\`\`
 
-### Build the Android debug APK
+### Build the debug APK
 
-With JDK 17, Android SDK components and Gradle 8.13 installed:
+With the Android SDK configured and Gradle 8.13 available:
 
-```bash
+\`\`\`bash
 gradle --no-daemon :app:assembleDebug
-```
+\`\`\`
 
-Expected output directory:
+The APK is generated under \`app/build/outputs/apk/debug/\`. This is a development build, not a production release.
 
-```text
-app/build/outputs/apk/debug/
-```
+## Repository layout
 
-This is a development build, not a signed production release.
-
-## Technology stack
-
-| Technology | Purpose |
-| --- | --- |
-| Kotlin | Android application and UI |
-| Rust | Project-owned native core |
-| C / C++ | Native functionality and JNI integration |
-| JNI | Communication between Kotlin and native code |
-| CMake | C/C++ build configuration |
-| Cargo / cargo-ndk | Rust dependency and Android native builds |
-| Gradle | Android application build system |
-| GitHub Actions | Continuous integration and build artifacts |
-
-## Repository structure
-
-```text
+\`\`\`text
 WinDroid/
-├── .github/
-│   └── workflows/
-│       └── build.yml       # CI build workflow
-├── app/
-│   ├── src/main/
-│   │   ├── cpp/            # C/C++ sources and CMake
-│   │   ├── java/           # Kotlin application sources
-│   │   └── jniLibs/
-│   │       └── arm64-v8a/  # ARM64 shared libraries
-│   └── build.gradle.kts
-├── rust/
-│   ├── Cargo.toml
-│   └── src/                # Rust source code
-├── build-native.sh         # Native build entry point
+├── .github/workflows/   # GitHub Actions
+├── app/                 # Android application
+│   └── src/main/
+│       ├── cpp/         # C/C++ sources
+│       ├── java/        # Kotlin sources
+│       └── jniLibs/     # Packaged native libraries
+├── rust/                # Rust native core
+├── build-native.sh      # Native build script
 ├── build.gradle.kts
-├── settings.gradle.kts
-└── gradle.properties
-```
+└── settings.gradle.kts
+\`\`\`
 
-## Legal and compatibility notes
+## Current status
 
-- WinDroid is **not** a Windows distribution. Windows installation media and any required licence must be obtained legally by the user.
-- Windows is a Microsoft product. WinDroid is an independent project and is not affiliated with, endorsed by or supported by Microsoft.
-- Third-party libraries, firmware and other components remain subject to their own licences and terms.
-- The native build script builds the project-owned Rust and C++ libraries; it does not rebuild every precompiled third-party `.so` dependency.
-- Performance and compatibility vary by device, Android version, kernel, memory, storage and native dependencies.
-- Successful compilation alone does not verify guest boot, acceleration, graphics, networking, audio, input or peripheral support.
+WinDroid is under active development. Native build configuration and Android integration are being worked on; Windows guest boot and runtime compatibility have not been established across devices.
+
+Check the [latest workflow run](https://github.com/khenzzlolls/WinDroid/actions) for build results. Do not treat a queued or in-progress run as a passing build.
 
 ## Contributing
 
-Issues, testing reports and code contributions are welcome.
+Bug reports, testing feedback and code contributions are welcome. When opening an issue, include relevant logs, reproduction steps and device/Android details where applicable. Do not upload credentials, personal data, proprietary firmware or copyrighted operating-system images.
 
-When reporting a problem, include the affected device/Android version where relevant, the steps to reproduce it and the relevant build or runtime logs. Avoid sharing personal data, credentials, copyrighted OS images or proprietary firmware.
-
-1. Fork the repository.
-2. Create a focused branch for your change.
-3. Make and test the change where possible.
-4. Open a pull request with a clear description and test results.
-
-Use [Issues](https://github.com/khenzzlolls/WinDroid/issues) for bugs and feature discussions.
+- [Report a bug or request a feature](https://github.com/khenzzlolls/WinDroid/issues)
+- [View source code](https://github.com/khenzzlolls/WinDroid)
 
 ## Disclaimer
 
-WinDroid is provided as an experimental software project. No guarantee is made that it will work on a particular device or that a Windows guest will boot. All trademarks and third-party product names belong to their respective owners.
+WinDroid is an independent experimental project and is not affiliated with, endorsed by or supported by Microsoft. Windows is a Microsoft product; users are responsible for obtaining legitimate installation media and complying with its licence. Third-party components remain subject to their respective licences.
 
-<div align="center">
+---
 
-**WinDroid · Android ARM64 Virtualisation**
-
-</div>
+<p align="center">
+  <sub>WinDroid · Android ARM64 virtualisation research</sub>
+</p>
