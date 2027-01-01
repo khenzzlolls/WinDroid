@@ -31,8 +31,8 @@ class VmService : Service() {
             "$lib/libqemu-system-aarch64.so",
             "-L", filesDir.absolutePath,
             "-M", "virt", "-cpu", "max,pauth-impdef=on",
-            "-accel", "tcg,thread=multi,tb-size=512",
-            "-smp", "4", "-m", "3072",
+            "-accel", "tcg,thread=multi,tb-size=32",
+            "-smp", "2", "-m", "1024",
             "-bios", path("QEMU_EFI.fd"),
             "-device", "ramfb",
             "-device", "qemu-xhci", "-device", "usb-kbd", "-device", "usb-tablet",
@@ -55,16 +55,7 @@ class VmService : Service() {
     }
 
     override fun onDestroy() { vm?.destroy() }
-<<<<<<< HEAD
-<<<<<<< HEAD
-<<<<<<< HEAD
 }
-=======
 }
->>>>>>> branch 'main' of https://github.com/khenzzlolls/WinDroid.git
-=======
 }
->>>>>>> branch 'main' of https://github.com/khenzzlolls/WinDroid.git
-=======
 }
->>>>>>> branch 'main' of https://github.com/khenzzlolls/WinDroid.git
