@@ -15,6 +15,3 @@ data class RuntimeConfig(
         .put("runtime_dir", runtimeDir)
         .toString()
 }
-}
-}
-}
