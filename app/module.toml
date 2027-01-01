@@ -3,7 +3,7 @@ version = 2
 [module]
 type = "android-app"
 name = "app"
-languageLevel = "JAVA_8"
+languageLevel = "JAVA_17"
 output = "build/classes"
 
 [sourceSets.androidTest]
@@ -44,13 +44,13 @@ java = ["src/test/java", "src/test/kotlin"]
 resources = ["src/test/resources"]
 
 [android]
-namespace = "com.windroid"
+namespace = "com.windroid.app"
 compileSdk = 34
 minSdk = 29
 targetSdk = 34
 manifest = "src/main/AndroidManifest.xml"
-versionCode = 1
-versionName = "0.1"
+versionCode = 2
+versionName = "1.1"
 isApplication = true
 manifestPlaceholders = []
 buildConfigFields = []
