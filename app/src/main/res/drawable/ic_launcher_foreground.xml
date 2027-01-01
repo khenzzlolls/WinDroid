@@ -1,0 +1,19 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">
+    <path android:fillColor="#FF5EE7FF" android:pathData="M33,36 L52,33 L52,52 L33,52 Z"/>
+    <path android:fillColor="#FF73CBFF" android:pathData="M56,32.4 L75,29 L75,52 L56,52 Z"/>
+    <path android:fillColor="#FF73CBFF" android:pathData="M33,56 L52,56 L52,75 L33,72 Z"/>
+    <path android:fillColor="#FF8AA8FF" android:pathData="M56,56 L75,56 L75,79 L56,75.6 Z"/>
+<<<<<<< HEAD
+<<<<<<< HEAD
+<<<<<<< HEAD
+</vector>
+=======
+</vector>
+>>>>>>> branch 'main' of https://github.com/khenzzlolls/WinDroid.git
+=======
+</vector>
+>>>>>>> branch 'main' of https://github.com/khenzzlolls/WinDroid.git
+=======
+</vector>
+>>>>>>> branch 'main' of https://github.com/khenzzlolls/WinDroid.git

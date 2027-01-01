@@ -1,0 +1,132 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="#05070B">
+
+    <com.windroid.app.VncView
+        android:id="@+id/vncScreen"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:background="#05070B"
+        android:contentDescription="Layar Windows virtual" />
+
+    <!-- Pegangan kecil di atas tengah supaya tidak menutupi taskbar / tombol jendela. -->
+    <Button
+        android:id="@+id/vmControlsToggle"
+        android:layout_width="64dp"
+        android:layout_height="28dp"
+        android:layout_gravity="top|center_horizontal"
+        android:layout_marginTop="4dp"
+        android:padding="0dp"
+        android:minWidth="0dp"
+        android:minHeight="0dp"
+        android:background="@drawable/bg_vm_glass"
+        android:text="•••"
+        android:textColor="#FFFFFF"
+        android:contentDescription="Buka kontrol VM" />
+
+    <LinearLayout
+        android:id="@+id/vmControlsPanel"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="top|center_horizontal"
+        android:layout_marginTop="38dp"
+        android:orientation="horizontal"
+        android:paddingStart="8dp"
+        android:paddingEnd="8dp"
+        android:background="@drawable/bg_vm_glass"
+        android:elevation="12dp"
+        android:visibility="gone">
+
+        <Button
+            android:id="@+id/vmModeButton"
+            android:layout_width="wrap_content"
+            android:layout_height="48dp"
+            android:background="?android:attr/selectableItemBackground"
+            android:text="Trackpad"
+            android:textAllCaps="false"
+            android:textColor="#FFFFFF" />
+
+        <Button
+            android:id="@+id/vmKeyboardButton"
+            android:layout_width="wrap_content"
+            android:layout_height="48dp"
+            android:background="?android:attr/selectableItemBackground"
+            android:text="Keyboard"
+            android:textAllCaps="false"
+            android:textColor="#FFFFFF" />
+
+        <Button
+            android:id="@+id/vmMouseToggle"
+            android:layout_width="wrap_content"
+            android:layout_height="48dp"
+            android:background="?android:attr/selectableItemBackground"
+            android:text="Tombol L/R"
+            android:textAllCaps="false"
+            android:textColor="#FFFFFF" />
+
+        <Button
+            android:id="@+id/vmDisconnectButton"
+            android:layout_width="wrap_content"
+            android:layout_height="48dp"
+            android:background="?android:attr/selectableItemBackground"
+            android:text="Matikan VM"
+            android:textAllCaps="false"
+            android:textColor="#FF8A80" />
+    </LinearLayout>
+
+    <!-- Default disembunyikan: tap = klik kiri, tahan = klik kanan. -->
+    <LinearLayout
+        android:id="@+id/vmMouseButtons"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="center_vertical|end"
+        android:layout_marginEnd="12dp"
+        android:orientation="vertical"
+        android:visibility="gone">
+
+        <Button
+            android:id="@+id/mouseLeftButton"
+            android:layout_width="56dp"
+            android:layout_height="56dp"
+            android:background="@drawable/bg_vm_glass"
+            android:text="L"
+            android:textColor="#FFFFFF"
+            android:contentDescription="Klik kiri mouse" />
+
+        <Button
+            android:id="@+id/mouseRightButton"
+            android:layout_width="56dp"
+            android:layout_height="56dp"
+            android:layout_marginTop="12dp"
+            android:background="@drawable/bg_vm_glass"
+            android:text="R"
+            android:textColor="#FFFFFF"
+            android:contentDescription="Klik kanan mouse" />
+    </LinearLayout>
+
+    <EditText
+        android:id="@+id/vmKeyboardInput"
+        android:layout_width="1dp"
+        android:layout_height="1dp"
+        android:layout_gravity="bottom|start"
+        android:alpha="0.01"
+        android:inputType="text|textNoSuggestions"
+        android:imeOptions="actionDone"
+        android:singleLine="true"
+        android:importantForAutofill="no"
+        android:contentDescription="Input keyboard Windows" />
+<<<<<<< HEAD
+<<<<<<< HEAD
+<<<<<<< HEAD
+</FrameLayout>
+=======
+</FrameLayout>
+>>>>>>> branch 'main' of https://github.com/khenzzlolls/WinDroid.git
+=======
+</FrameLayout>
+>>>>>>> branch 'main' of https://github.com/khenzzlolls/WinDroid.git
+=======
+</FrameLayout>
+>>>>>>> branch 'main' of https://github.com/khenzzlolls/WinDroid.git
