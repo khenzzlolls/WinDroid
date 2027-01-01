@@ -20,6 +20,7 @@ std::string fromJava(JNIEnv* env, jstring value) {
     env->ReleaseStringUTFChars(value, chars);
     return result;
 }
+} // namespace
 
 extern "C"
 JNIEXPORT jint JNICALL
