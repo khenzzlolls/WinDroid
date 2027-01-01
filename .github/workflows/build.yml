@@ -1,15 +1,18 @@
-name: Apply build fixes
+name: Fix and Build APK
 on:
   push:
     branches: [fix/build-errors]
 permissions:
   contents: write
 jobs:
-  fix:
+  build:
     runs-on: ubuntu-22.04
+    timeout-minutes: 90
     steps:
       - uses: actions/checkout@v4
-      - name: Apply fixes
+        with:
+          lfs: true
+      - name: Perbaiki source code
         run: |
           python3 - <<'EOF'
           import re
@@ -20,10 +23,11 @@ jobs:
           def edit(path, old, new):
               p = Path(path)
               s = p.read_text(encoding='utf-8')
-              assert s.count(old) == 1, f'{path}: {old!r} ditemukan {s.count(old)}x'
+              if (new and new in s) or old not in s:
+                  print('lewati:', path, repr(old))
+                  return
               p.write_text(s.replace(old, new), encoding='utf-8')
 
-          # 1. Sisa konflik merge di akhir file
           marker = re.compile(r'^(<<<<<<< .*|=======|>>>>>>> .*|\})$')
           for p in K.glob('*.kt'):
               s = p.read_text(encoding='utf-8')
@@ -33,30 +37,56 @@ jobs:
               assert all(marker.match(l.rstrip()) for l in s[i:].splitlines() if l.strip()), p
               p.write_text(s[:i] + '}\n', encoding='utf-8')
 
-          # 2. Import R yang salah ketik (winroid)
           for name in ['DownloadActivity', 'WindowsActivity', 'SetupActivity', 'Launcher']:
               edit(K / f'{name}.kt', 'import com.winroid.app.R\n', 'import com.windroid.app.R\n')
 
-          # 3. Dependensi XZ untuk TermuxLibs, dan libwin_cpp.so ganda
           g = Path('app/build.gradle.kts')
-          s, n = re.subn(r'\n    externalNativeBuild \{\n        cmake \{[^}]*\}\n    \}\n', '', g.read_text())
-          assert n == 1
-          g.write_text(s + '\ndependencies {\n    implementation("org.tukaani:xz:1.9")\n}\n')
+          s = g.read_text()
+          s = re.sub(r'\n    externalNativeBuild \{\n        cmake \{[^}]*\}\n    \}\n', '', s)
+          if 'org.tukaani:xz' not in s:
+              s += '\ndependencies {\n    implementation("org.tukaani:xz:1.9")\n}\n'
+          g.write_text(s)
 
-          # 4. Resource warna ganda
           edit('app/src/main/res/values/colors.xml', '    <color name="ic_launcher_background">#FF0B111B</color>\n', '')
-
-          # 5. Warning dan bug kecil
           edit('app/src/main/AndroidManifest.xml', '        android:extractNativeLibs="true"\n', '')
-          edit(K / 'RequirementsChecker.kt', 'import android.os.StatFs\n', 'import android.os.StatFs\nimport java.util.Locale\n')
-          edit(K / 'RequirementsChecker.kt', 'String.format("%.1f GB", ', 'String.format(Locale.US, "%.1f GB", ')
+          r = K / 'RequirementsChecker.kt'
+          edit(r, 'import android.os.StatFs\n', 'import android.os.StatFs\nimport java.util.Locale\n')
+          edit(r, 'String.format("%.1f GB", ', 'String.format(Locale.US, "%.1f GB", ')
           edit(K / 'UsbPassthrough.kt', 'Intent(ACTION_USB_PERMISSION), flags', 'Intent(ACTION_USB_PERMISSION).setPackage(appContext.packageName), flags')
           edit('app/module.toml', 'namespace = "com.windroid"', 'namespace = "com.windroid.app"')
           EOF
-      - name: Commit
+      - name: Simpan perbaikan
         run: |
           git config user.name github-actions
           git config user.email github-actions@users.noreply.github.com
           git add app/src/main/java app/src/main/res app/src/main/AndroidManifest.xml app/build.gradle.kts app/module.toml
-          git commit -m "Perbaiki error kompilasi dan warning"
-          git push
+          git diff --cached --quiet || (git commit -m "Perbaiki error dan warning" && git push)
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: nttld/setup-ndk@v1
+        id: ndk
+        with:
+          ndk-version: r27c
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: aarch64-linux-android
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.13'
+      - name: Build library native
+        env:
+          ANDROID_NDK_HOME: ${{ steps.ndk.outputs.ndk-path }}
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y cmake ninja-build
+          cargo install cargo-ndk --locked
+          bash ./build-native.sh
+      - name: Build APK
+        run: gradle --no-daemon :app:assembleDebug
+      - uses: actions/upload-artifact@v4
+        with:
+          name: windroid-apk
+          path: app/build/outputs/apk/debug/*.apk
+          if-no-files-found: error
