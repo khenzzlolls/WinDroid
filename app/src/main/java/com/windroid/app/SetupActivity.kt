@@ -1,6 +1,5 @@
 package com.windroid.app
 
-import com.winroid.app.R
 
 import android.app.Activity
 import android.content.Intent
