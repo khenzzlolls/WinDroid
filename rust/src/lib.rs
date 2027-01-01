@@ -316,7 +316,8 @@ pub extern "system" fn Java_com_windroid_app_NativeBridge_launchCommand(
         let Ok(value) = env.get_object_array_element(&arguments, index) else {
             return JNI_FALSE;
         };
-        let Ok(value) = env.get_string(&JString::from(value)) else {
+        let value = JString::from(value);
+        let Ok(value) = env.get_string(&value) else {
             return JNI_FALSE;
         };
         args.push(String::from(value));
@@ -330,7 +331,8 @@ pub extern "system" fn Java_com_windroid_app_NativeBridge_launchCommand(
         let Ok(value) = env.get_object_array_element(&environment, index) else {
             return JNI_FALSE;
         };
-        let Ok(value) = env.get_string(&JString::from(value)) else {
+        let value = JString::from(value);
+        let Ok(value) = env.get_string(&value) else {
             return JNI_FALSE;
         };
         env_pairs.push(String::from(value));
@@ -374,7 +376,7 @@ pub extern "system" fn Java_com_windroid_app_NativeBridge_kvmAvailable(
     let fd = unsafe { libc::open(path.as_ptr() as *const libc::c_char, libc::O_RDWR | libc::O_CLOEXEC) };
     if fd < 0 { return JNI_FALSE; }
     const KVM_GET_API_VERSION: libc::c_ulong = 0xAE00;
-    let version = unsafe { libc::ioctl(fd, KVM_GET_API_VERSION) };
+    let version = unsafe { libc::ioctl(fd, KVM_GET_API_VERSION as libc::c_int) };
     unsafe { libc::close(fd); }
     flag(version == 12)
 }
