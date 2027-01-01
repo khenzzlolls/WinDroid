@@ -282,8 +282,11 @@ pub extern "system" fn Java_com_windroid_app_NativeBridge_recommendedGuestRamMb(
     let reserve = if total <= 4608 { 896 } else { 1024 };
     let by_available = available - reserve;
     let by_total = total * if total <= 4608 { 28 } else { 35 } / 100;
-    let budget = by_available.min(by_total).clamp(768, 2048);
-    budget as jint
+    let budget = by_available.min(by_total);
+    if budget < 768 {
+        return 0;
+    }
+    budget.min(2048) as jint
 }
 
 /// Launch an already-configured QEMU command from Kotlin. Kotlin owns VM policy
