@@ -12,6 +12,3 @@ Menjalankan Windows ARM64 dari ISO di Android ARM64 lewat QEMU (tanpa root).
 
 ## Build native
 Set `ANDROID_NDK_HOME`, install `cargo-ndk` dan CMake, lalu jalankan `./build-native.sh`.
-
-## Batasan
-Emulasi TCG dapat sangat lambat. Kebutuhan RAM, penyimpanan, dan kompatibilitas perangkat bergantung pada konfigurasi. Proyek ini masih tahap pengembangan dan belum diuji secara menyeluruh.
