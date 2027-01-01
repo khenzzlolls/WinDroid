@@ -163,7 +163,14 @@ object VmLauncher {
             .put("memory_mb", guestRam)
             .put("cpus", cpus)
             .put("native_lib_dir", nativeDir.absolutePath)
-        val accelerator = if (File("/dev/kvm").canRead() && File("/dev/kvm").canWrite()) "KVM (jika akses diizinkan)" else "TCG (tanpa root)"
+        // Match the launcher's real KVM ioctl probe; file permissions alone
+        // do not prove that Android/SELinux allows KVM use.
+        val kvmAvailable = try {
+            NativeBridge.available && NativeBridge.kvmAvailable()
+        } catch (_: Throwable) {
+            false
+        }
+        val accelerator = if (kvmAvailable) "KVM (non-root)" else "TCG multi-thread (non-root)"
         return if (QemuProcess.launch(config)) {
             "Profil $profileName · RAM guest $guestRam MB · vCPU $cpus · $accelerator"
         } else {
