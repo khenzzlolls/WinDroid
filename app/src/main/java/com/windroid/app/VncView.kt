@@ -397,16 +397,4 @@ class VncView @JvmOverloads constructor(context: Context, attrs: android.util.At
 
     fun clickLeft(pressed: Boolean) = pointer(lastX, lastY, if (pressed) buttons or 1 else buttons and 1.inv())
     fun clickRight(pressed: Boolean) = pointer(lastX, lastY, if (pressed) buttons or 4 else buttons and 4.inv())
-<<<<<<< HEAD
-<<<<<<< HEAD
-<<<<<<< HEAD
 }
-=======
-}
->>>>>>> branch 'main' of https://github.com/khenzzlolls/WinDroid.git
-=======
-}
->>>>>>> branch 'main' of https://github.com/khenzzlolls/WinDroid.git
-=======
-}
->>>>>>> branch 'main' of https://github.com/khenzzlolls/WinDroid.git
