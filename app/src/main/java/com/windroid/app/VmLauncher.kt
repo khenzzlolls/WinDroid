@@ -9,16 +9,14 @@ import kotlin.math.min
 
 object VmLauncher {
     private fun fallbackGuestRamMb(totalMb: Long, availableMb: Long): Long {
-        if (totalMb < 3000L || availableMb < 1152L) return 0L
-        val reserve = if (totalMb <= 4608L) 896L else 1024L
+        if (totalMb < 3000L || availableMb < 2048L) return 0L
+        // Sisakan minimal 1,5 GiB untuk Android, QEMU, dan proses host lainnya.
+        val reserve = 1536L
         val byAvailable = availableMb - reserve
-        // Apply the percentage to the whole product. Keep parentheses here:
-        // without them, Kotlin would divide only the 35% branch and the 28%
-        // branch could massively over-allocate guest RAM.
-        val percent = if (totalMb <= 4608L) 28L else 35L
-        val byTotal = (totalMb * percent) / 100L
+        // Batasi guest ke 20% RAM fisik dan maksimum 1,5 GiB.
+        val byTotal = (totalMb * 20L) / 100L
         val budget = min(byAvailable, byTotal)
-        return if (budget < 768L) 0L else min(budget, 2048L)
+        return if (budget < 768L) 0L else min(budget, 1536L)
     }
 
     fun start(context: Context): String {
