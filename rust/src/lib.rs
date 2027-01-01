@@ -105,8 +105,8 @@ fn command(v: &serde_json::Value) -> Option<(Command, String)> {
         // Nilai dari konfigurasi dibatasi agar tidak meminta resource ekstrem.
         let memory_mb = v.get("memory_mb")
             .and_then(serde_json::Value::as_u64)
-            .unwrap_or(2048)
-            .clamp(1536, 3072);
+            .unwrap_or(1024)
+            .clamp(768, 2048);
         let cpus = v.get("cpus")
             .and_then(serde_json::Value::as_u64)
             .unwrap_or(2)
