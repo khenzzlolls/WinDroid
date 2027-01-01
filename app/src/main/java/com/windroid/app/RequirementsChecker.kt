@@ -25,16 +25,4 @@ object RequirementsChecker {
         String.format("%.1f GB", bytes / (1024.0 * 1024.0 * 1024.0))
 
     fun storageOk(req: Requirements): Boolean = req.freeStorageBytes >= MIN_FREE_BYTES
-<<<<<<< HEAD
-<<<<<<< HEAD
-<<<<<<< HEAD
 }
-=======
-}
->>>>>>> branch 'main' of https://github.com/khenzzlolls/WinDroid.git
-=======
-}
->>>>>>> branch 'main' of https://github.com/khenzzlolls/WinDroid.git
-=======
-}
->>>>>>> branch 'main' of https://github.com/khenzzlolls/WinDroid.git
