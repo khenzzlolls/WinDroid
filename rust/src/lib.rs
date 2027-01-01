@@ -405,16 +405,4 @@ pub extern "system" fn Java_com_windroid_app_NativeBridge_kill(_env: JNIEnv, _th
 #[no_mangle]
 pub extern "system" fn Java_com_windroid_app_NativeBridge_isRunning(_env: JNIEnv, _this: JObject) -> jboolean {
     flag(CHILD.lock().map(|mut s| running(&mut s)).unwrap_or(false))
-<<<<<<< HEAD
-<<<<<<< HEAD
-<<<<<<< HEAD
 }
-=======
-}
->>>>>>> branch 'main' of https://github.com/khenzzlolls/WinDroid.git
-=======
-}
->>>>>>> branch 'main' of https://github.com/khenzzlolls/WinDroid.git
-=======
-}
->>>>>>> branch 'main' of https://github.com/khenzzlolls/WinDroid.git
