@@ -41,16 +41,4 @@ class SetupActivity : Activity() {
             startActivity(Intent(this, DownloadActivity::class.java))
         }
     }
-<<<<<<< HEAD
-<<<<<<< HEAD
-<<<<<<< HEAD
 }
-=======
-}
->>>>>>> branch 'main' of https://github.com/khenzzlolls/WinDroid.git
-=======
-}
->>>>>>> branch 'main' of https://github.com/khenzzlolls/WinDroid.git
-=======
-}
->>>>>>> branch 'main' of https://github.com/khenzzlolls/WinDroid.git
