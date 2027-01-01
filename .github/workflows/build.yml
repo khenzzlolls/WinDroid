@@ -1,0 +1,82 @@
+name: Build and Package WinDroid Native Libraries
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  native-arm64:
+    name: Build and package Android ARM64 native libraries
+    runs-on: ubuntu-22.04
+    timeout-minutes: 60
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          lfs: true
+
+      - name: Install Android NDK
+        uses: nttld/setup-ndk@v1
+        id: setup-ndk
+        with:
+          ndk-version: r27c
+
+      - name: Set up Rust
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: aarch64-linux-android
+
+      - name: Install native build tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y cmake ninja-build
+
+      - name: Install cargo-ndk
+        run: cargo install cargo-ndk --locked
+
+      - name: Check checked-in native dependencies
+        shell: bash
+        run: |
+          set -euo pipefail
+          JNI_DIR="app/src/main/jniLibs/arm64-v8a"
+          test -d "$JNI_DIR"
+          echo "Native libraries currently supplied by the repository:"
+          find "$JNI_DIR" -maxdepth 1 -type f -name '*.so' -printf '%f\n' | sort
+          COUNT="$(find "$JNI_DIR" -maxdepth 1 -type f -name '*.so' | wc -l)"
+          if [ "$COUNT" -eq 0 ]; then
+            echo "No checked-in ARM64 .so dependencies found." >&2
+            exit 1
+          fi
+          echo "Found $COUNT checked-in .so files."
+
+      - name: Build project-owned Rust and C++ libraries
+        env:
+          ANDROID_NDK_HOME: ${{ steps.setup-ndk.outputs.ndk-path }}
+        run: |
+          chmod +x ./build-native.sh
+          ./build-native.sh
+
+      - name: Verify complete ARM64 native library directory
+        shell: bash
+        run: |
+          set -euo pipefail
+          JNI_DIR="app/src/main/jniLibs/arm64-v8a"
+          test -s "$JNI_DIR/libcore.so"
+          test -s "$JNI_DIR/libwin_cpp.so"
+          echo "Final ARM64 native libraries:"
+          find "$JNI_DIR" -maxdepth 1 -type f -name '*.so' -printf '%f (%s bytes)\n' | sort
+
+      - name: Upload all ARM64 native libraries
+        uses: actions/upload-artifact@v4
+        with:
+          name: windroid-all-native-arm64-v8a
+          path: app/src/main/jniLibs/arm64-v8a/*.so
+          if-no-files-found: error
+          retention-days: 14
