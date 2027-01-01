@@ -267,6 +267,22 @@ fn text(env: &mut JNIEnv, s: &JString) -> Option<String> {
 
 /// Compute a conservative guest RAM budget from Android's live memory report.
 /// Keep headroom for Android, QEMU, VNC and native graphics buffers.
+fn recommended_guest_ram_mb(total_mb: i32, available_mb: i32) -> i32 {
+    let total = i64::from(total_mb.max(0));
+    let available = i64::from(available_mb.max(0));
+    if total < 3000 || available < 1152 {
+        return 0;
+    }
+    let reserve: i64 = if total <= 4608 { 896 } else { 1024 };
+    let by_available = available - reserve;
+    // Parenthesize the percentage before division. Otherwise the conditional
+    // expression can apply division to only one branch and corrupt the budget.
+    let percent: i64 = if total <= 4608 { 28 } else { 35 };
+    let by_total = (total * percent) / 100;
+    let budget = by_available.min(by_total);
+    if budget < 768 { 0 } else { budget.min(2048) as i32 }
+}
+
 #[no_mangle]
 pub extern "system" fn Java_com_windroid_app_NativeBridge_recommendedGuestRamMb(
     _env: JNIEnv,
@@ -274,19 +290,28 @@ pub extern "system" fn Java_com_windroid_app_NativeBridge_recommendedGuestRamMb(
     total_mb: jint,
     available_mb: jint,
 ) -> jint {
-    let total = total_mb.max(0) as i64;
-    let available = available_mb.max(0) as i64;
-    if total < 3000 || available < 1152 {
-        return 0;
+    recommended_guest_ram_mb(total_mb, available_mb)
+}
+
+#[cfg(test)]
+mod resource_policy_tests {
+    use super::recommended_guest_ram_mb;
+
+    #[test]
+    fn ram_budget_uses_percentage_of_total_memory() {
+        assert_eq!(recommended_guest_ram_mb(4096, 3000), 1146);
     }
-    let reserve = if total <= 4608 { 896 } else { 1024 };
-    let by_available = available - reserve;
-    let by_total = total * if total <= 4608 { 28 } else { 35 } / 100;
-    let budget = by_available.min(by_total);
-    if budget < 768 {
-        return 0;
+
+    #[test]
+    fn ram_budget_respects_available_memory_reserve() {
+        assert_eq!(recommended_guest_ram_mb(4096, 2000), 1104);
     }
-    budget.min(2048) as jint
+
+    #[test]
+    fn ram_budget_rejects_low_memory_and_caps_large_hosts() {
+        assert_eq!(recommended_guest_ram_mb(2800, 2000), 0);
+        assert_eq!(recommended_guest_ram_mb(8192, 6000), 2048);
+    }
 }
 
 /// Launch an already-configured QEMU command from Kotlin. Kotlin owns VM policy
