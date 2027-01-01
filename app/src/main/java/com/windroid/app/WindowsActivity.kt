@@ -177,9 +177,4 @@ class WindowsActivity : Activity() {
         }
         prefs.edit().putString("items", next.toString()).apply()
     }
-=======
 }
->>>>>>> branch 'main' of https://github.com/khenzzlolls/WinDroid.git
-=======
-}
->>>>>>> branch 'main' of https://github.com/khenzzlolls/WinDroid.git
