@@ -20,7 +20,6 @@ std::string fromJava(JNIEnv* env, jstring value) {
     env->ReleaseStringUTFChars(value, chars);
     return result;
 }
-}
 
 extern "C"
 JNIEXPORT jint JNICALL
@@ -95,16 +94,4 @@ Java_com_windroid_app_CppBridge_nativeStopQemu(JNIEnv*, jclass, jint processId) 
     int status = 0;
     while (waitpid(pid, &status, 0) < 0 && errno == EINTR) { }
     return JNI_TRUE;
-<<<<<<< HEAD
-<<<<<<< HEAD
-<<<<<<< HEAD
 }
-=======
-}
->>>>>>> branch 'main' of https://github.com/khenzzlolls/WinDroid.git
-=======
-}
->>>>>>> branch 'main' of https://github.com/khenzzlolls/WinDroid.git
-=======
-}
->>>>>>> branch 'main' of https://github.com/khenzzlolls/WinDroid.git
