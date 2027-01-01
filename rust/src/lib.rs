@@ -405,7 +405,7 @@ pub extern "system" fn Java_com_windroid_app_NativeBridge_kvmAvailable(
     let fd = unsafe { libc::open(path.as_ptr() as *const libc::c_char, libc::O_RDWR | libc::O_CLOEXEC) };
     if fd < 0 { return JNI_FALSE; }
     const KVM_GET_API_VERSION: libc::c_ulong = 0xAE00;
-    let version = unsafe { libc::ioctl(fd, KVM_GET_API_VERSION) };
+    let version = unsafe { libc::ioctl(fd, KVM_GET_API_VERSION as _) };
     unsafe { libc::close(fd); }
     flag(version == 12)
 }
