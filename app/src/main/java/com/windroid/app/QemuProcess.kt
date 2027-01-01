@@ -77,6 +77,7 @@ object QemuProcess {
         // installation target. Never attach the destructive first-install answer
         // file to an already partitioned disk.
         val hasExistingGpt = hasGptPartitionTable(disk)
+        val hasWindowsBootloader = hasWindowsEfiBootloader(disk)
         val code = File(config.optString("firmware_code_path"))
         val vars = File(config.optString("firmware_vars_path"))
         val firmware = File(config.optString("firmware_path"))
@@ -174,15 +175,15 @@ object QemuProcess {
             "-device", "usb-kbd",
             "-device", "usb-tablet",
             "-drive", "if=none,id=cdrom,media=cdrom,readonly=on,file=${iso.absolutePath}",
-            // Disk dicoba dulu (bootindex=0). Disk kosong otomatis jatuh ke installer,
-            // dan setelah Windows terpasang boot langsung dari disk.
-            "-device", "usb-storage,drive=cdrom,bootindex=1",
+            // Jika Windows Boot Manager belum ada, prioritaskan ISO agar Setup bisa
+            // melanjutkan instalasi walaupun GPT sudah terbuat pada percobaan sebelumnya.
+            "-device", "usb-storage,drive=cdrom,bootindex=${if (hasWindowsBootloader) 1 else 0}",
             // writeback keeps the virtual disk persistent across normal VM shutdown.
             // cache=unsafe can acknowledge writes before they are safely committed,
             // risking loss of Windows setup progress after an app/process stop.
             "-drive", "if=none,id=hd,format=raw,cache=writeback,aio=threads,discard=unmap,detect-zeroes=unmap,file=${disk.absolutePath}",
             // NVMe dikenali Windows tanpa driver tambahan.
-            "-device", if (deviceHelp.contains("nvme")) "nvme,drive=hd,serial=windroid,bootindex=0" else "virtio-blk-device,drive=hd,bootindex=0",
+            "-device", if (deviceHelp.contains("nvme")) "nvme,drive=hd,serial=windroid,bootindex=${if (hasWindowsBootloader) 0 else 1}" else "virtio-blk-device,drive=hd,bootindex=${if (hasWindowsBootloader) 0 else 1}",
             "-netdev", "user,id=net0",
             "-device", "e1000,netdev=net0"
         ))
@@ -356,6 +357,94 @@ object QemuProcess {
             }
         } catch (_: Exception) {
             child = null
+            false
+        }
+    }
+
+    /**
+     * Checks the GPT EFI System Partition for the ARM64 Windows boot manager
+     * (the FAT short-name directory entry BOOTAA64.EFI). A GPT table alone does
+     * not prove that Windows Setup has finished copying its boot files.
+     */
+    private fun hasWindowsEfiBootloader(disk: File): Boolean {
+        if (!disk.isFile || disk.length() < 1024L) return false
+        val efiType = byteArrayOf(
+            0x28, 0x73, 0x2a, 0xc1.toByte(), 0x1f, 0xf8.toByte(),
+            0xd2.toByte(), 0x11, 0xba.toByte(), 0x4b, 0x00, 0xa0.toByte(),
+            0xc9.toByte(), 0x3e, 0xc9.toByte(), 0x3b
+        )
+        val bootName = "BOOTAA64EFI".toByteArray(Charsets.US_ASCII)
+        return try {
+            RandomAccessFile(disk, "r").use { file ->
+                val header = ByteArray(512)
+                file.seek(512L)
+                file.readFully(header)
+                if (String(header.copyOfRange(0, 8), Charsets.US_ASCII) != "EFI PART") return false
+                fun u32(offset: Int): Long =
+                    (header[offset].toLong() and 0xff) or
+                        ((header[offset + 1].toLong() and 0xff) shl 8) or
+                        ((header[offset + 2].toLong() and 0xff) shl 16) or
+                        ((header[offset + 3].toLong() and 0xff) shl 24)
+                fun u64(bytes: ByteArray, offset: Int): Long {
+                    var value = 0L
+                    for (i in 0 until 8) {
+                        value = value or ((bytes[offset + i].toLong() and 0xff) shl (8 * i))
+                    }
+                    return value
+                }
+                val entriesLba = u64(header, 72)
+                val entryCount = u32(80).coerceIn(1L, 256L).toInt()
+                val entrySize = u32(84).coerceIn(128L, 1024L).toInt()
+                if (entriesLba <= 0L) return false
+                val entry = ByteArray(entrySize)
+                for (index in 0 until entryCount) {
+                    file.seek(entriesLba * 512L + index.toLong() * entrySize)
+                    file.readFully(entry)
+                    var guidMatches = true
+                    for (i in efiType.indices) {
+                        if (entry[i] != efiType[i]) {
+                            guidMatches = false
+                            break
+                        }
+                    }
+                    if (!guidMatches) continue
+                    val firstLba = u64(entry, 32)
+                    val lastLba = u64(entry, 40)
+                    if (firstLba <= 0L || lastLba < firstLba) return false
+                    val partitionStart = firstLba * 512L
+                    val partitionLength = ((lastLba - firstLba + 1L) * 512L)
+                        .coerceAtMost(512L * 1024L * 1024L)
+                        .coerceAtMost((disk.length() - partitionStart).coerceAtLeast(0L))
+                    if (partitionLength <= 0L) return false
+                    val chunk = ByteArray(1024 * 1024)
+                    var scanned = 0L
+                    while (scanned < partitionLength) {
+                        val count = minOf(chunk.size.toLong(), partitionLength - scanned).toInt()
+                        file.seek(partitionStart + scanned)
+                        file.readFully(chunk, 0, count)
+                        var offset = 0
+                        while (offset + 32 <= count) {
+                            var matches = true
+                            for (i in bootName.indices) {
+                                if (chunk[offset + i] != bootName[i]) {
+                                    matches = false
+                                    break
+                                }
+                            }
+                            if (matches) {
+                                val attributes = chunk[offset + 11].toInt() and 0xff
+                                if (attributes != 0x0f && attributes != 0x08 && attributes != 0x10 &&
+                                    chunk[offset] != 0xe5.toByte()) return true
+                            }
+                            offset += 32
+                        }
+                        scanned += count
+                    }
+                    return false
+                }
+                false
+            }
+        } catch (_: Exception) {
             false
         }
     }
