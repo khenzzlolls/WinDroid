@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "required": [
+    {
+      "id": "gradle-support",
+      "name": "Gradle Support"
+    }
+  ]
+}
