@@ -14,16 +14,7 @@ data class RuntimeConfig(
         .put("box64_path", box64Path)
         .put("runtime_dir", runtimeDir)
         .toString()
-<<<<<<< HEAD
-<<<<<<< HEAD
-<<<<<<< HEAD
 }
-=======
 }
->>>>>>> branch 'main' of https://github.com/khenzzlolls/WinDroid.git
-=======
 }
->>>>>>> branch 'main' of https://github.com/khenzzlolls/WinDroid.git
-=======
 }
->>>>>>> branch 'main' of https://github.com/khenzzlolls/WinDroid.git
