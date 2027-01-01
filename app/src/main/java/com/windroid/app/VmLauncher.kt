@@ -8,6 +8,15 @@ import java.io.File
 import kotlin.math.min
 
 object VmLauncher {
+    private fun fallbackGuestRamMb(totalMb: Long, availableMb: Long): Long {
+        if (totalMb < 3000L || availableMb < 1152L) return 0L
+        val reserve = if (totalMb <= 4608L) 896L else 1024L
+        val byAvailable = availableMb - reserve
+        val byTotal = totalMb * if (totalMb <= 4608L) 28L else 35L / 100L
+        val budget = min(byAvailable, byTotal)
+        return if (budget < 768L) 0L else min(budget, 2048L)
+    }
+
     fun start(context: Context): String {
         val runtime = try {
             val probePassed = context.getSharedPreferences("windroid_runtime", Context.MODE_PRIVATE)
@@ -92,10 +101,10 @@ object VmLauncher {
             if (NativeBridge.available) {
                 NativeBridge.recommendedGuestRamMb(totalMb.toInt(), availableMb.toInt()).toLong()
             } else {
-                min(availableMb - 896L, totalMb * 28L / 100L).coerceIn(768L, 2048L)
+                fallbackGuestRamMb(totalMb, availableMb)
             }
         } catch (_: Throwable) {
-            min(availableMb - 896L, totalMb * 28L / 100L).coerceIn(768L, 2048L)
+            fallbackGuestRamMb(totalMb, availableMb)
         }
         if (guestRam < 768L) {
             return "RAM bebas terlalu sedikit untuk menjalankan VM. Tutup aplikasi berat lalu coba lagi."
