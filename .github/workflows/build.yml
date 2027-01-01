@@ -58,6 +58,9 @@ jobs:
         with:
           workspaces: rust -> target
 
+      - name: Test Rust resource policy
+        run: cargo test --manifest-path rust/Cargo.toml --lib
+
       - name: Install cargo-ndk
         run: cargo install cargo-ndk --locked
 
