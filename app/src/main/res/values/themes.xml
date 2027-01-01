@@ -10,16 +10,4 @@
         <item name="android:statusBarColor">@color/app_background</item>
         <item name="android:navigationBarColor">@color/app_background</item>
     </style>
-<<<<<<< HEAD
-<<<<<<< HEAD
-<<<<<<< HEAD
 </resources>
-=======
-</resources>
->>>>>>> branch 'main' of https://github.com/khenzzlolls/WinDroid.git
-=======
-</resources>
->>>>>>> branch 'main' of https://github.com/khenzzlolls/WinDroid.git
-=======
-</resources>
->>>>>>> branch 'main' of https://github.com/khenzzlolls/WinDroid.git
