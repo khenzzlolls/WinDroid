@@ -1,4 +1,4 @@
-name: Build and Package WinDroid Native Libraries
+name: Build WinDroid Android ARM64
 
 on:
   push:
@@ -11,16 +11,22 @@ permissions:
   contents: read
 
 jobs:
-  native-arm64:
-    name: Build and package Android ARM64 native libraries
+  android-arm64:
+    name: Build native libraries and debug APK
     runs-on: ubuntu-22.04
-    timeout-minutes: 60
+    timeout-minutes: 90
 
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
         with:
           lfs: true
+
+      - name: Set up Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
 
       - name: Install Android NDK
         uses: nttld/setup-ndk@v1
@@ -41,37 +47,36 @@ jobs:
       - name: Install cargo-ndk
         run: cargo install cargo-ndk --locked
 
-      - name: Check checked-in native dependencies
-        shell: bash
-        run: |
-          set -euo pipefail
-          JNI_DIR="app/src/main/jniLibs/arm64-v8a"
-          test -d "$JNI_DIR"
-          echo "Native libraries currently supplied by the repository:"
-          find "$JNI_DIR" -maxdepth 1 -type f -name '*.so' -printf '%f\n' | sort
-          COUNT="$(find "$JNI_DIR" -maxdepth 1 -type f -name '*.so' | wc -l)"
-          if [ "$COUNT" -eq 0 ]; then
-            echo "No checked-in ARM64 .so dependencies found." >&2
-            exit 1
-          fi
-          echo "Found $COUNT checked-in .so files."
-
-      - name: Build project-owned Rust and C++ libraries
+      - name: Build Rust and C++ native libraries
         env:
           ANDROID_NDK_HOME: ${{ steps.setup-ndk.outputs.ndk-path }}
         run: |
           chmod +x ./build-native.sh
           ./build-native.sh
 
-      - name: Verify complete ARM64 native library directory
+      - name: Verify native libraries
         shell: bash
         run: |
           set -euo pipefail
           JNI_DIR="app/src/main/jniLibs/arm64-v8a"
           test -s "$JNI_DIR/libcore.so"
           test -s "$JNI_DIR/libwin_cpp.so"
-          echo "Final ARM64 native libraries:"
+          COUNT="$(find "$JNI_DIR" -maxdepth 1 -type f -name '*.so' | wc -l)"
+          echo "Verified $COUNT ARM64 shared libraries."
           find "$JNI_DIR" -maxdepth 1 -type f -name '*.so' -printf '%f (%s bytes)\n' | sort
+
+      - name: Build Android debug APK
+        run: |
+          chmod +x ./gradlew
+          ./gradlew --no-daemon :app:assembleDebug
+
+      - name: Upload debug APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: windroid-debug-arm64-apk
+          path: app/build/outputs/apk/debug/*.apk
+          if-no-files-found: error
+          retention-days: 14
 
       - name: Upload all ARM64 native libraries
         uses: actions/upload-artifact@v4
