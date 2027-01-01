@@ -15,16 +15,4 @@ find_library(android_log_lib log)
 target_link_libraries(
     win_cpp
     ${android_log_lib}
-<<<<<<< HEAD
-<<<<<<< HEAD
-<<<<<<< HEAD
 )
-=======
-)
->>>>>>> branch 'main' of https://github.com/khenzzlolls/WinDroid.git
-=======
-)
->>>>>>> branch 'main' of https://github.com/khenzzlolls/WinDroid.git
-=======
-)
->>>>>>> branch 'main' of https://github.com/khenzzlolls/WinDroid.git
