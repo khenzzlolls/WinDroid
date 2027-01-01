@@ -57,16 +57,4 @@ buildConfigFields = []
 buildTypes = [{ name = "debug", debuggable = true, minifyEnabled = false, shrinkResources = false }, { name = "release", debuggable = false, minifyEnabled = false, shrinkResources = false, proguardFiles = ["proguard-android-optimize.txt", "proguard-rules.pro"] }]
 coreLibraryDesugaringEnabled = false
 nonTransitiveRClass = true
-<<<<<<< HEAD
-<<<<<<< HEAD
-<<<<<<< HEAD
 buildConfig = false
-=======
-buildConfig = false
->>>>>>> branch 'main' of https://github.com/khenzzlolls/WinDroid.git
-=======
-buildConfig = false
->>>>>>> branch 'main' of https://github.com/khenzzlolls/WinDroid.git
-=======
-buildConfig = false
->>>>>>> branch 'main' of https://github.com/khenzzlolls/WinDroid.git
