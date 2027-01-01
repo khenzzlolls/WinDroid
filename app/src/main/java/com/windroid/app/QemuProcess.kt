@@ -118,7 +118,12 @@ object QemuProcess {
             "-accel", if (useKvm) "kvm" else
                 // Keep TCG translation cache deliberately small on low-memory phones.
                 // Larger caches can improve throughput but compete with Android and VNC RAM.
-                "tcg,thread=multi,tb-size=" + (if (memory < 1280) 32 else if (memory < 2048) 64 else 128),
+                "tcg,thread=multi,tb-size=" + when {
+                    memory < 1024 -> 32
+                    memory < 1536 -> 64
+                    memory < 2048 -> 128
+                    else -> 256
+                },
             "-smp", cpus.toString(),
             "-m", memory.toString()
         )
@@ -140,9 +145,11 @@ object QemuProcess {
             deviceHelp.contains("ramfb") -> "ramfb"
             deviceHelp.contains("virtio-gpu-pci") -> "virtio-gpu-pci"
             deviceHelp.contains("virtio-gpu-device") -> "virtio-gpu-device"
-            else -> "ramfb"
+            else -> null
         }
-        args.addAll(listOf("-device", gpuDevice, "-vnc", "127.0.0.1:0"))
+        if (gpuDevice != null) args.addAll(listOf("-device", gpuDevice))
+        // If no known display device exists, keep QEMU's machine-default display.
+        args.addAll(listOf("-vnc", "127.0.0.1:0"))
 
         // Use a host audio backend only when this QEMU build advertises it.
         // Intel HDA has broad Windows driver support; unsupported audio is omitted
