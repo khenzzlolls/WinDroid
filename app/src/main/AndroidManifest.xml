@@ -19,20 +19,20 @@
         android:supportsRtl="true"
         android:theme="@style/Theme.App">
         <activity
-            android:name=".WindowsActivity"
+            android:name="com.windroid.app.WindowsActivity"
             android:exported="false"
             android:screenOrientation="landscape" />
         <activity
-            android:name=".DownloadActivity"
+            android:name="com.windroid.app.DownloadActivity"
             android:exported="false"
             android:screenOrientation="landscape" />
         <activity
-            android:name=".VmActivity"
+            android:name="com.windroid.app.VmActivity"
             android:exported="false"
             android:screenOrientation="landscape"
             android:configChanges="orientation|screenSize|keyboardHidden" />
         <activity
-            android:name=".SetupActivity"
+            android:name="com.windroid.app.SetupActivity"
             android:exported="true"
             android:screenOrientation="landscape"
             android:configChanges="orientation|screenSize|keyboardHidden">
@@ -42,7 +42,7 @@
             </intent-filter>
         </activity>
         <service
-            android:name=".DownloadService"
+            android:name="com.windroid.app.DownloadService"
             android:enabled="true"
             android:exported="false"
             android:foregroundServiceType="dataSync" />
