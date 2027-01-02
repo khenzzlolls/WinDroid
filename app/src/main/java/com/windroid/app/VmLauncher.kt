@@ -9,14 +9,11 @@ import kotlin.math.min
 
 object VmLauncher {
     private fun fallbackGuestRamMb(totalMb: Long, availableMb: Long): Long {
-        if (totalMb < 3000L || availableMb < 2048L) return 0L
-        // Sisakan minimal 1,5 GiB untuk Android, QEMU, dan proses host lainnya.
-        val reserve = 1536L
-        val byAvailable = availableMb - reserve
-        // Batasi guest ke 20% RAM fisik dan maksimum 1,5 GiB.
-        val byTotal = (totalMb * 20L) / 100L
-        val budget = min(byAvailable, byTotal)
-        return if (budget < 768L) 0L else min(budget, 1536L)
+        if (totalMb < 3000L || availableMb < 1024L) return 0L
+        // Batas longgar untuk HP 4-6 GB: 30% RAM fisik, dikurangi cadangan host 512 MB.
+        // Minimal 768 MB, maksimal 1,5 GiB.
+        val budget = min(availableMb - 512L, (totalMb * 30L) / 100L)
+        return budget.coerceIn(768L, 1536L)
     }
 
     fun start(context: Context): String {
@@ -109,7 +106,7 @@ object VmLauncher {
             fallbackGuestRamMb(totalMb, availableMb)
         }
         if (guestRam < 768L) {
-            return "RAM bebas terlalu sedikit untuk menjalankan VM. Tutup aplikasi berat lalu coba lagi."
+            return "RAM bebas terlalu sedikit untuk menjalankan VM (bebas $availableMb MB dari $totalMb MB). Tutup aplikasi berat lalu coba lagi."
         }
         // Keep at least one host core free and scale guest vCPUs with its RAM.
         // More vCPUs than the guest's memory budget can use often increases host
