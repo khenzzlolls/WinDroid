@@ -295,8 +295,8 @@ fn recommended_guest_ram_mb(total_mb: i32, available_mb: i32) -> i32 {
     if total < 3000 || available < 2048 {
         return 0;
     }
-    // Keep 1.5 GiB for Android and other host apps; cap the guest at 1.5 GiB.
-    let by_available = available - 1536;
+    // Keep 1 GiB for Android and other host apps; cap the guest at 1.5 GiB.
+    let by_available = available - 1024;
     let by_total = (total * 30) / 100;
     by_available.min(by_total).clamp(1024, 1536) as i32
 }
@@ -323,7 +323,7 @@ mod resource_policy_tests {
     #[test]
     fn ram_budget_respects_available_memory_reserve() {
         assert_eq!(recommended_guest_ram_mb(4096, 1000), 0);
-        assert_eq!(recommended_guest_ram_mb(8192, 2500), 964);
+        assert_eq!(recommended_guest_ram_mb(8192, 2500), 1476);
     }
 
     #[test]
