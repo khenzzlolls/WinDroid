@@ -108,19 +108,9 @@ object VmLauncher {
         if (guestRam < 768L) {
             return "RAM bebas terlalu sedikit untuk menjalankan VM (bebas $availableMb MB dari $totalMb MB). Tutup aplikasi berat lalu coba lagi."
         }
-        // Keep at least one host core free and scale guest vCPUs with its RAM.
-        // More vCPUs than the guest's memory budget can use often increases host
-        // contention on phones instead of improving TCG throughput.
-        val ramCpuLimit = when {
-            guestRam < 1024L -> 1
-            guestRam < 1536L -> 2
-            guestRam < 2048L -> 3
-            else -> 4
-        }
-        val cpus = min(
-            (Runtime.getRuntime().availableProcessors() - 1).coerceAtLeast(1),
-            ramCpuLimit
-        )
+        // HP 8 core: 4 vCPU. Selain itu 2 vCPU (Windows 11 butuh minimal 2 core).
+        val hostCores = Runtime.getRuntime().availableProcessors()
+        val cpus = if (hostCores >= 8) 4 else 2
         val profileName = "Otomatis"
         val pcDir = WinDroidStorage.pcDir(context)
         val freeBytes = StatFs(pcDir.absolutePath).availableBytes
