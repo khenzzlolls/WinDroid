@@ -10,10 +10,11 @@ import kotlin.math.min
 object VmLauncher {
     private fun fallbackGuestRamMb(totalMb: Long, availableMb: Long): Long {
         if (totalMb < 3000L || availableMb < 1024L) return 0L
-        // Batas longgar untuk HP 4-6 GB: 30% RAM fisik, dikurangi cadangan host 512 MB.
-        // Minimal 768 MB, maksimal 1,5 GiB.
-        val budget = min(availableMb - 512L, (totalMb * 30L) / 100L)
-        return budget.coerceIn(768L, 1536L)
+        // Sisakan 1 GiB untuk Android dan aplikasi host. Beri VM hingga 35%
+        // RAM fisik, maksimum 2 GiB; jangan memaksa alokasi jika RAM bebas terlalu rendah.
+        if (availableMb < 2048L) return 0L
+        val budget = min(availableMb - 1024L, (totalMb * 35L) / 100L)
+        return budget.coerceIn(1024L, 2048L)
     }
 
     fun start(context: Context): String {
