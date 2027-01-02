@@ -323,7 +323,8 @@ mod resource_policy_tests {
     #[test]
     fn ram_budget_respects_available_memory_reserve() {
         assert_eq!(recommended_guest_ram_mb(4096, 1000), 0);
-        assert_eq!(recommended_guest_ram_mb(8192, 2500), 1024);
+        assert_eq!(recommended_guest_ram_mb(8192, 2500), 0);
+        assert_eq!(recommended_guest_ram_mb(8192, 2560), 1024);
     }
 
     #[test]
