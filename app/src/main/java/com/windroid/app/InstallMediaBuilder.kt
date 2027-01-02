@@ -105,6 +105,17 @@ object InstallMediaBuilder {
         requireTool(wimlibImagex, "wimlib-imagex")
         requireTool(xorriso, "xorriso")
         requireSource(esd)
+
+        // A completed ISO is reusable. A truncated/invalid ISO is removed and
+        // regenerated from the ESD; the intermediate install.wim remains resumable.
+        if (isBootableIso(outputIso)) {
+            onProgress("ISO sudah lengkap dan terdeteksi valid: ${outputIso.name}")
+            return outputIso
+        }
+        if (outputIso.exists() && !outputIso.delete()) {
+            throw ConversionException("ISO tidak lengkap tidak dapat dihapus sebelum dilanjutkan ulang.")
+        }
+
         // Lanjutkan hasil konversi sebelumnya jika install.wim sudah utuh.
         val previous = File(workDir, "media/sources/install.wim")
         val resume = previous.isFile && runCatching {
@@ -178,6 +189,31 @@ object InstallMediaBuilder {
         workDir.deleteRecursively()
         onProgress("Media instalasi siap: ${outputIso.name}")
         return outputIso
+    }
+
+    /** Basic ISO9660 primary-volume-descriptor signature check. */
+    private fun isBootableIso(file: File): Boolean {
+        if (!file.isFile || file.length() < 32_774L) return false
+        return try {
+            file.inputStream().use { input ->
+                var skipped = 0L
+                while (skipped < 32_769L) {
+                    val n = input.skip(32_769L - skipped)
+                    if (n <= 0L) return false
+                    skipped += n
+                }
+                val signature = ByteArray(5)
+                var read = 0
+                while (read < signature.size) {
+                    val n = input.read(signature, read, signature.size - read)
+                    if (n < 0) return false
+                    read += n
+                }
+                String(signature, Charsets.US_ASCII) == "CD001"
+            }
+        } catch (_: Exception) {
+            false
+        }
     }
 
     private fun extractSetupMedia(wimlibImagex: File, esd: File, media: File, workDir: File) {
