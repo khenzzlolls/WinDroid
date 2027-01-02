@@ -97,7 +97,8 @@ object QemuProcess {
             } catch (_: Exception) { return false }
         }
 
-        val memory = config.optInt("memory_mb", 1024).coerceIn(768, 2048)
+        // Accept the Rust/Kotlin budget up to 2 GiB, while retaining a safe floor.
+        val memory = config.optInt("memory_mb", 1024).coerceIn(1024, 2048)
         val cpus = config.optInt("cpus", 2).coerceIn(1, 4)
         // KVM (host aarch64-on-aarch64) jauh lebih cepat dari TCG, tapi hanya
         // sedikit ROM/kernel Android yang membuka /dev/kvm ke app biasa tanpa
@@ -177,7 +178,7 @@ object QemuProcess {
             // writeback keeps the virtual disk persistent across normal VM shutdown.
             // cache=unsafe can acknowledge writes before they are safely committed,
             // risking loss of Windows setup progress after an app/process stop.
-            "-drive", "if=none,id=hd,format=raw,cache=writeback,aio=threads,discard=unmap,detect-zeroes=unmap,file=${disk.absolutePath}",
+            "-drive", "if=none,id=hd,format=raw,cache=writeback,aio=threads,file=${disk.absolutePath}",
             // NVMe dikenali Windows tanpa driver tambahan.
             "-device", if (deviceHelp.contains("nvme")) "nvme,drive=hd,serial=windroid,bootindex=${if (hasWindowsBootloader) 0 else 1}" else "virtio-blk-device,drive=hd,bootindex=${if (hasWindowsBootloader) 0 else 1}",
             "-netdev", "user,id=net0",
@@ -364,6 +365,10 @@ object QemuProcess {
      */
     private fun hasWindowsEfiBootloader(disk: File): Boolean {
         if (!disk.isFile || disk.length() < 1024L) return false
+        // Once detected, the Windows ARM64 boot manager remains on this persistent
+        // disk. Avoid rescanning the EFI partition on every later VM launch.
+        val bootMarker = File(disk.parentFile, ".windows_bootaa64_detected")
+        if (bootMarker.isFile) return true
         val efiType = byteArrayOf(
             0x28, 0x73, 0x2a, 0xc1.toByte(), 0x1f, 0xf8.toByte(),
             0xd2.toByte(), 0x11, 0xba.toByte(), 0x4b, 0x00, 0xa0.toByte(),
@@ -430,7 +435,10 @@ object QemuProcess {
                             if (matches) {
                                 val attributes = chunk[offset + 11].toInt() and 0xff
                                 if (attributes != 0x0f && attributes != 0x08 && attributes != 0x10 &&
-                                    chunk[offset] != 0xe5.toByte()) return true
+                                    chunk[offset] != 0xe5.toByte()) {
+                                    try { bootMarker.writeText("BOOTAA64.EFI") } catch (_: Exception) { }
+                                    return true
+                                }
                             }
                             offset += 32
                         }
