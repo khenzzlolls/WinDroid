@@ -45,4 +45,4 @@ if [[ -z "$CPP_LIB" ]]; then
   exit 1
 fi
 echo "Native outputs:"
-ls -lh "$JNI_DIR/arm64-v8a/libcore.so" "$JNI_DIR/arm64-v8a/libwin_cpp.so"
+ls -lh "$JNI_DIR/arm64-v8a/libcore.so" "$CPP_LIB"
