@@ -68,20 +68,13 @@ object ResumableEsdDownloader {
         }
 
         if (target.isFile && target.length() == total) {
-            phase = "Memverifikasi ESD yang sudah ada..."
-            if (sha256(target).equals(MicrosoftIsoBot.expectedSha256, ignoreCase = true)) {
-                state = State.COMPLETE
-                downloaded = total
-                phase = "ESD sudah tersedia dan SHA-256 terverifikasi."
-                error = ""
-                return
-            }
-            if (!target.delete()) {
-                state = State.FAILED
-                error = "ESD lama memiliki checksum salah dan tidak dapat dihapus."
-                phase = "Pemulihan download gagal."
-                return
-            }
+            // The downloader verifies SHA-256 before promoting a new .part file.
+            // Avoid hashing a multi-GB file synchronously on the Android UI thread.
+            state = State.COMPLETE
+            downloaded = total
+            phase = "ESD sudah tersedia."
+            error = ""
+            return
         }
 
         pauseRequested.set(false)
@@ -125,15 +118,13 @@ object ResumableEsdDownloader {
             }
         }
 
-        if (file.isFile && file.length() == total &&
-            runCatching { sha256(file).equals(MicrosoftIsoBot.expectedSha256, ignoreCase = true) }.getOrDefault(false)) {
+        if (file.isFile && file.length() == total) {
+            // This file is promoted to its final name only after SHA-256 verification.
             downloaded = file.length()
             speedBytesPerSecond = 0L
             error = ""
-            phase = "ESD selesai dan SHA-256 terverifikasi."
+            phase = "ESD selesai dan tersimpan."
             state = State.COMPLETE
-        } else if (file.exists() && file.length() == total) {
-            file.delete()
         }
     }
 
