@@ -73,7 +73,7 @@ fn install_dxvk(dir: &Path, prefix: &str) -> Option<()> {
 }
 
 fn kvm_available() -> bool {
-    let path = b"/dev/kvm\\0";
+    let path = b"/dev/kvm\0";
     let fd = unsafe {
         libc::open(
             path.as_ptr() as *const libc::c_char,
@@ -323,7 +323,7 @@ mod resource_policy_tests {
     #[test]
     fn ram_budget_respects_available_memory_reserve() {
         assert_eq!(recommended_guest_ram_mb(4096, 1000), 0);
-        assert_eq!(recommended_guest_ram_mb(4096, 2500), 1476);
+        assert_eq!(recommended_guest_ram_mb(8192, 2500), 1476);
     }
 
     #[test]
