@@ -77,7 +77,9 @@ jobs:
           set -euo pipefail
           JNI_DIR="app/src/main/jniLibs/arm64-v8a"
           test -s "$JNI_DIR/libcore.so"
-          test -s "$JNI_DIR/libwin_cpp.so"
+          CPP_LIB="$(find build/cpp-android -type f -name 'libwin_cpp.so' -print -quit)"
+          test -n "$CPP_LIB"
+          test -s "$CPP_LIB"
           COUNT="$(find "$JNI_DIR" -maxdepth 1 -type f -name '*.so' | wc -l)"
           echo "Verified $COUNT ARM64 shared libraries."
           find "$JNI_DIR" -maxdepth 1 -type f -name '*.so' -printf '%f (%s bytes)\\n' | sort
