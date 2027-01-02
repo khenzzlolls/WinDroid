@@ -295,10 +295,10 @@ fn recommended_guest_ram_mb(total_mb: i32, available_mb: i32) -> i32 {
     if total < 3000 || available < 2048 {
         return 0;
     }
-    // Keep 1 GiB for Android and other host apps; cap the guest at 2 GiB.
-    let by_available = available - 1024;
-    let by_total = (total * 35) / 100;
-    by_available.min(by_total).clamp(1024, 2048) as i32
+    // Keep 1.5 GiB for Android and other host apps; cap the guest at 1.5 GiB.
+    let by_available = available - 1536;
+    let by_total = (total * 30) / 100;
+    by_available.min(by_total).clamp(1024, 1536) as i32
 }
 
 #[no_mangle]
@@ -317,19 +317,19 @@ mod resource_policy_tests {
 
     #[test]
     fn ram_budget_uses_percentage_of_total_memory() {
-        assert_eq!(recommended_guest_ram_mb(4096, 3000), 1433);
+        assert_eq!(recommended_guest_ram_mb(4096, 3000), 1228);
     }
 
     #[test]
     fn ram_budget_respects_available_memory_reserve() {
         assert_eq!(recommended_guest_ram_mb(4096, 1000), 0);
-        assert_eq!(recommended_guest_ram_mb(8192, 2500), 1476);
+        assert_eq!(recommended_guest_ram_mb(8192, 2500), 964);
     }
 
     #[test]
     fn ram_budget_rejects_low_memory_and_caps_large_hosts() {
         assert_eq!(recommended_guest_ram_mb(2800, 2000), 0);
-        assert_eq!(recommended_guest_ram_mb(8192, 6000), 2048);
+        assert_eq!(recommended_guest_ram_mb(8192, 6000), 1536);
     }
 }
 
