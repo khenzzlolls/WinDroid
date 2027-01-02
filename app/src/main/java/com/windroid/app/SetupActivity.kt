@@ -11,6 +11,24 @@ class SetupActivity : Activity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE
+
+        // Setelah intro pertama dilewati, buka area VM tanpa menampilkan intro lagi.
+        if (getSharedPreferences("windroid_onboarding", MODE_PRIVATE)
+                .getBoolean("intro_completed", false)) {
+            val iso = java.io.File(WinDroidStorage.isoDir(this), "windows11-arm64.iso")
+            val esd = java.io.File(WinDroidStorage.isoDir(this), "windows11-arm64.esd")
+            val disk = java.io.File(WinDroidStorage.pcDir(this), "disk.img")
+            val destination = if (disk.isFile || (iso.isFile && iso.length() > 0L) ||
+                (esd.isFile && esd.length() == MicrosoftIsoBot.expectedSize)) {
+                WindowsActivity::class.java
+            } else {
+                DownloadActivity::class.java
+            }
+            startActivity(Intent(this, destination))
+            finish()
+            return
+        }
+
         setContentView(R.layout.activity_setup)
         Launcher.bind(this)
 
@@ -36,7 +54,10 @@ class SetupActivity : Activity() {
 
         findViewById<Button>(R.id.refreshReqButton).setOnClickListener { recreate() }
         findViewById<Button>(R.id.continueButton).setOnClickListener {
+            getSharedPreferences("windroid_onboarding", MODE_PRIVATE)
+                .edit().putBoolean("intro_completed", true).apply()
             startActivity(Intent(this, DownloadActivity::class.java))
+            finish()
         }
     }
 }
