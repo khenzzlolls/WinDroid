@@ -1,5 +1,6 @@
 package com.windroid.app
 
+import com.windroid.R
 import com.windroid.app.R
 
 import android.app.Activity
