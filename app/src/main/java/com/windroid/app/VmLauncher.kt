@@ -9,11 +9,12 @@ import kotlin.math.min
 
 object VmLauncher {
     private fun fallbackGuestRamMb(totalMb: Long, availableMb: Long): Long {
-        if (totalMb < 3000L || availableMb < 2048L) return 0L
-        // Keep at least 1 GiB for Android and cap the guest at 1.5 GiB.
-        // TCG translation cache is separately bounded to limit host overhead.
-        val budget = min(availableMb - 1024L, (totalMb * 30L) / 100L)
-        return budget.coerceIn(1024L, 1536L)
+        if (totalMb < 3000L || availableMb < 2560L) return 0L
+        // Reserve 1.5 GiB for Android, then allow up to 35% of host RAM
+        // for the guest, capped at 2 GiB. Require enough free RAM for the
+        // minimum 1 GiB guest plus the host reserve before launching.
+        val budget = min(availableMb - 1536L, (totalMb * 35L) / 100L)
+        return budget.coerceIn(1024L, 2048L)
     }
 
     fun start(context: Context): String {
