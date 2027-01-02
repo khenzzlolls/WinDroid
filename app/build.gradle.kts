@@ -4,11 +4,11 @@ plugins {
 }
 
 android {
-    namespace = "com.windroid.app"
+    namespace = "com.windroid"
     compileSdk = 34
 
     defaultConfig {
-        applicationId = "com.windroid.app"
+        applicationId = "com.windroid"
         minSdk = 29
         targetSdk = 34
         versionCode = 2
