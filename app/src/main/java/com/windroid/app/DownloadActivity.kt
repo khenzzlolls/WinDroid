@@ -42,6 +42,14 @@ class DownloadActivity : Activity() {
         }
         checkRequirements()
         updateDownloadUi()
+
+        // Mulai otomatis setelah intro pertama; unduhan parsial tetap dilanjutkan.
+        if (ResumableEsdDownloader.state == ResumableEsdDownloader.State.IDLE ||
+            ResumableEsdDownloader.state == ResumableEsdDownloader.State.CANCELLED) {
+            handler.post { startOrResumeDownload() }
+        } else if (ResumableEsdDownloader.state == ResumableEsdDownloader.State.PAUSED) {
+            handler.post { startOrResumeDownload() }
+        }
         handler.post(pollRunnable)
     }
 
