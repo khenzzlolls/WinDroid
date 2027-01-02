@@ -3,7 +3,7 @@
     <style name="Theme.App" parent="android:Theme.Material.NoActionBar">
         <item name="android:colorPrimary">@color/primary</item>
         <item name="android:colorAccent">@color/primary</item>
-        <item name="android:windowBackground">@color/app_background</item>
+        <item name="android:windowBackground">@drawable/bg_wallpaper</item>
         <item name="android:textColorPrimary">@color/text_primary</item>
         <item name="android:textColorSecondary">@color/text_primary</item>
         <item name="android:textColorHint">#88FFFFFF</item>

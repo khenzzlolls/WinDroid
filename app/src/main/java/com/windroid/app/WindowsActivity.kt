@@ -31,6 +31,8 @@ class WindowsActivity : Activity() {
         renderList()
     }
 
+    private fun dp(value: Int): Int = (value * resources.displayMetrics.density).toInt()
+
     private fun showLicenseHelp() {
         AlertDialog.Builder(this)
             .setTitle("Lisensi Windows & akun Microsoft")
@@ -95,7 +97,7 @@ class WindowsActivity : Activity() {
                 progress.dismiss()
                 launchInProgress = false
                 openButton.isEnabled = true
-                openButton.text = "Jalankan"
+                openButton.text = "▶  Jalankan"
                 if (isFinishing || isDestroyed) return@runOnUiThread
                 if (result.startsWith("Profil")) {
                     startActivity(Intent(this, VmActivity::class.java))
@@ -119,27 +121,27 @@ class WindowsActivity : Activity() {
             val name = item.optString("name", "Windows VM")
             val card = LinearLayout(this).apply {
                 orientation = LinearLayout.VERTICAL
-                setPadding(28, 24, 28, 24)
                 setBackgroundResource(R.drawable.bg_card)
+                setPadding(dp(20), dp(18), dp(20), dp(18))
             }
             val title = TextView(this).apply {
                 text = name
-                textSize = 24f
+                textSize = 22f
                 setTextColor(getColor(R.color.text_primary))
             }
             val subtitle = TextView(this).apply {
                 text = "Windows 11 ARM64 · Optimasi otomatis saat mulai"
-                textSize = 16f
+                textSize = 14f
                 setTextColor(getColor(R.color.text_muted))
-                setPadding(0, 10, 0, 18)
+                setPadding(0, dp(4), 0, dp(14))
             }
             val actions = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
             val open = Button(this).apply {
-                text = "Jalankan"
+                text = "▶  Jalankan"
                 textSize = 16f
                 isAllCaps = false
                 setBackgroundResource(R.drawable.bg_button_primary)
-                setTextColor(0xFF07111F.toInt())
+                setTextColor(getColor(R.color.on_primary))
                 setOnClickListener { launchVm(this) }
             }
             val delete = Button(this).apply {
@@ -147,7 +149,7 @@ class WindowsActivity : Activity() {
                 textSize = 16f
                 isAllCaps = false
                 setBackgroundResource(R.drawable.bg_button_secondary)
-                setTextColor(getColor(R.color.text_primary))
+                setTextColor(getColor(R.color.danger))
                 setOnClickListener {
                     AlertDialog.Builder(this@WindowsActivity).setTitle("Hapus profil?")
                         .setMessage("Profil '$name' akan dihapus. File disk virtual tidak otomatis dihapus.")
@@ -155,15 +157,15 @@ class WindowsActivity : Activity() {
                         .setPositiveButton("Hapus") { _, _ -> removeVm(item.optString("id")); renderList() }.show()
                 }
             }
-            val lp = LinearLayout.LayoutParams(0, 60, 1f)
-            lp.marginEnd = 12
+            val lp = LinearLayout.LayoutParams(0, dp(52), 2f)
+            lp.marginEnd = dp(10)
             actions.addView(open, lp)
-            actions.addView(delete, LinearLayout.LayoutParams(0, 60, 1f))
+            actions.addView(delete, LinearLayout.LayoutParams(0, dp(52), 1f))
             card.addView(title)
             card.addView(subtitle)
             card.addView(actions)
             val cardLp = LinearLayout.LayoutParams(-1, -2)
-            cardLp.bottomMargin = 18
+            cardLp.bottomMargin = dp(12)
             list.addView(card, cardLp)
         }
     }
