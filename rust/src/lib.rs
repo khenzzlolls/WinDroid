@@ -72,6 +72,23 @@ fn install_dxvk(dir: &Path, prefix: &str) -> Option<()> {
     Some(())
 }
 
+fn kvm_available() -> bool {
+    let path = b"/dev/kvm\\0";
+    let fd = unsafe {
+        libc::open(
+            path.as_ptr() as *const libc::c_char,
+            libc::O_RDWR | libc::O_CLOEXEC,
+        )
+    };
+    if fd < 0 {
+        return false;
+    }
+    const KVM_GET_API_VERSION: libc::c_ulong = 0xAE00;
+    let version = unsafe { libc::ioctl(fd, KVM_GET_API_VERSION as _) };
+    unsafe { libc::close(fd); }
+    version == 12
+}
+
 fn qemu_help(qemu: &str, args: &[&str]) -> String {
     Command::new(qemu)
         .args(args)
@@ -184,9 +201,14 @@ fn command(v: &serde_json::Value) -> Option<(Command, String)> {
         };
         let _ = fs::write(format!("{work}/audio_backend.txt"), audio_report);
 
+        let use_kvm = kvm_available();
         let mut c = Command::new(&qemu_path);
-        c.args(["-M", "virt", "-cpu", "max", "-accel", "tcg,thread=multi"])
-            .args(["-smp", &smp, "-m", &memory]);
+        if use_kvm {
+            c.args(["-M", "virt,gic-version=host", "-cpu", "host", "-accel", "kvm"]);
+        } else {
+            c.args(["-M", "virt", "-cpu", "max,pauth=off", "-accel", "tcg,thread=multi"]);
+        }
+        c.args(["-smp", &smp, "-m", &memory]);
 
         // Support both a single-file UEFI image and split EDK2 CODE/VARS firmware.
         // A private writable VARS copy preserves each VM's UEFI settings.
@@ -216,7 +238,7 @@ fn command(v: &serde_json::Value) -> Option<(Command, String)> {
         c.args(["-device", "qemu-xhci", "-device", "usb-kbd", "-device", "usb-tablet"])
             .args(["-drive", &format!("if=none,id=cd,media=cdrom,readonly=on,file={}", get("iso_path")?)])
             .args(["-device", "usb-storage,drive=cd"])
-            .args(["-drive", &format!("if=none,id=hd,format=raw,cache=writeback,discard=unmap,detect-zeroes=unmap,file={disk}")])
+            .args(["-drive", &format!("if=none,id=hd,format=raw,cache=writeback,aio=threads,file={disk}")])
             .args(["-device", "nvme,drive=hd,serial=winddroid"])
             // Shared Android folder is exposed as a writable virtual FAT disk.
             // Do not modify the host folder from Android while the VM is running.
@@ -270,13 +292,13 @@ fn text(env: &mut JNIEnv, s: &JString) -> Option<String> {
 fn recommended_guest_ram_mb(total_mb: i32, available_mb: i32) -> i32 {
     let total = i64::from(total_mb.max(0));
     let available = i64::from(available_mb.max(0));
-    if total < 3000 || available < 1024 {
+    if total < 3000 || available < 2048 {
         return 0;
     }
-    // 30% of physical RAM, keeping 512 MB for the host; 768..=1536 MB.
-    let by_available = available - 512;
-    let by_total = (total * 30) / 100;
-    by_available.min(by_total).clamp(768, 1536) as i32
+    // Keep 1 GiB for Android and other host apps; cap the guest at 2 GiB.
+    let by_available = available - 1024;
+    let by_total = (total * 35) / 100;
+    by_available.min(by_total).clamp(1024, 2048) as i32
 }
 
 #[no_mangle]
@@ -295,19 +317,19 @@ mod resource_policy_tests {
 
     #[test]
     fn ram_budget_uses_percentage_of_total_memory() {
-        assert_eq!(recommended_guest_ram_mb(4096, 3000), 1228);
+        assert_eq!(recommended_guest_ram_mb(4096, 3000), 1433);
     }
 
     #[test]
     fn ram_budget_respects_available_memory_reserve() {
         assert_eq!(recommended_guest_ram_mb(4096, 1000), 0);
-        assert_eq!(recommended_guest_ram_mb(4096, 1400), 888);
+        assert_eq!(recommended_guest_ram_mb(4096, 2500), 1476);
     }
 
     #[test]
     fn ram_budget_rejects_low_memory_and_caps_large_hosts() {
         assert_eq!(recommended_guest_ram_mb(2800, 2000), 0);
-        assert_eq!(recommended_guest_ram_mb(8192, 6000), 1536);
+        assert_eq!(recommended_guest_ram_mb(8192, 6000), 2048);
     }
 }
 
