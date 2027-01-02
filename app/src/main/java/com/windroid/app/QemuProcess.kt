@@ -117,12 +117,11 @@ object QemuProcess {
             "-M", "virt" + (if (useKvm) ",gic-version=host" else ""),
             "-cpu", if (useKvm) "host" else "max,pauth=off",
             "-accel", if (useKvm) "kvm" else
-                // Keep TCG translation cache deliberately small on low-memory phones.
-                // Larger caches can improve throughput but compete with Android and VNC RAM.
+                // Cache translasi TCG diperbesar agar kode tamu tidak sering
+                // diterjemahkan ulang; tetap mengikuti jatah RAM guest.
                 "tcg,thread=multi,tb-size=" + when {
-                    memory < 1024 -> 32
-                    memory < 1536 -> 64
-                    memory < 2048 -> 128
+                    memory < 1024 -> 96
+                    memory < 1536 -> 192
                     else -> 256
                 },
             "-smp", cpus.toString(),
