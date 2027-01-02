@@ -120,11 +120,9 @@ object QemuProcess {
             "-accel", if (useKvm) "kvm" else
                 // Cache translasi TCG diperbesar agar kode tamu tidak sering
                 // diterjemahkan ulang; tetap mengikuti jatah RAM guest.
-                "tcg,thread=multi,tb-size=" + when {
-                    memory < 1024 -> 96
-                    memory < 1536 -> 192
-                    else -> 256
-                },
+                // Keep the translation cache bounded on phones with limited host RAM.
+                // Multi-thread TCG still uses one vCPU thread per guest CPU.
+                "tcg,thread=multi,tb-size=64",
             "-smp", cpus.toString(),
             "-m", memory.toString()
         )
