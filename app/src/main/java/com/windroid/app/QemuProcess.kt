@@ -135,19 +135,40 @@ object QemuProcess {
             args.addAll(listOf("-bios", firmware.absolutePath))
         }
 
-        // Detect the actual devices compiled into this QEMU binary before
-        // selecting GPU/audio options. Never assume helper .so files are QEMU plugins.
+        // Detect real host + QEMU graphics support before enabling 3D. A .so
+        // helper or bundled Vulkan ICD alone does not make QEMU's GL path usable.
         val deviceHelp = queryQemu(qemu, "-device", "help")
+        val displayHelp = queryQemu(qemu, "-display", "help")
         val audioHelp = queryQemu(qemu, "-audiodev", "help")
-        // Windows belum punya driver virtio-gpu saat boot, jadi utamakan ramfb.
-        val gpuDevice = when {
-            deviceHelp.contains("ramfb") -> "ramfb"
-            deviceHelp.contains("virtio-gpu-pci") -> "virtio-gpu-pci"
-            deviceHelp.contains("virtio-gpu-device") -> "virtio-gpu-device"
+        val renderNode = listOf(
+            File("/dev/dri/renderD128"),
+            File("/dev/dri/renderD129")
+        ).firstOrNull { it.exists() && it.canRead() && it.canWrite() }
+        val eglHeadless = displayHelp.contains("egl-headless")
+        val virglDevice = when {
+            deviceHelp.contains("virtio-vga-gl") -> "virtio-vga-gl"
+            deviceHelp.contains("virtio-gpu-gl-pci") -> "virtio-gpu-gl-pci"
             else -> null
         }
-        if (gpuDevice != null) args.addAll(listOf("-device", gpuDevice))
-        // If no known display device exists, keep QEMU's machine-default display.
+        // Enable VirGL only when QEMU has a GL device + EGL and Android exposes
+        // an accessible DRM render node. Otherwise keep the reliable ramfb path.
+        val virglEnabled = virglDevice != null && eglHeadless && renderNode != null
+        val graphicsStatus = if (virglEnabled) {
+            "VirGL/EGL enabled (${virglDevice}, ${renderNode!!.name}); Windows guest driver compatibility still needs testing."
+        } else {
+            "ramfb fallback: QEMU GL device=${virglDevice != null}, EGL=${eglHeadless}, accessible render node=${renderNode?.name ?: "none"}. 3D acceleration is not active."
+        }
+        try { File(work, "graphics_backend.txt").writeText(graphicsStatus) } catch (_: Exception) { }
+        if (virglEnabled) {
+            args.addAll(listOf("-device", virglDevice!!, "-display", "egl-headless,gl=on"))
+        } else if (deviceHelp.contains("ramfb")) {
+            args.addAll(listOf("-device", "ramfb"))
+        } else if (deviceHelp.contains("virtio-gpu-pci")) {
+            args.addAll(listOf("-device", "virtio-gpu-pci"))
+        } else if (deviceHelp.contains("virtio-gpu-device")) {
+            args.addAll(listOf("-device", "virtio-gpu-device"))
+        }
+        // VNC remains the guest display transport for the Android viewer.
         args.addAll(listOf("-vnc", "127.0.0.1:0"))
 
         // Android/Termux does not provide a reliable ALSA "default" PCM.
