@@ -40,12 +40,48 @@ object ResumableEsdDownloader {
         partial = File(dir, "windows11-arm64.esd.part")
         target = File(dir, "windows11-arm64.esd")
         total = MicrosoftIsoBot.expectedSize
+
+        // Recover an interrupted/undersized final-name ESD as a resumable .part file.
+        if (target.isFile && target.length() in 1 until total) {
+            if (!partial.isFile || target.length() > partial.length()) {
+                if (partial.exists() && !partial.delete()) {
+                    state = State.FAILED
+                    error = "File parsial lama tidak dapat diganti."
+                    phase = "Pemulihan download gagal."
+                    return
+                }
+                if (!target.renameTo(partial)) {
+                    target.copyTo(partial, overwrite = true)
+                    if (!target.delete()) {
+                        state = State.FAILED
+                        error = "ESD tidak lengkap tidak dapat dipindahkan ke file resume."
+                        phase = "Pemulihan download gagal."
+                        return
+                    }
+                }
+            } else if (!target.delete()) {
+                state = State.FAILED
+                error = "ESD tidak lengkap tidak dapat dibersihkan."
+                phase = "Pemulihan download gagal."
+                return
+            }
+        }
+
         if (target.isFile && target.length() == total) {
-            state = State.COMPLETE
-            downloaded = total
-            phase = "ESD sudah tersedia."
-            error = ""
-            return
+            phase = "Memverifikasi ESD yang sudah ada..."
+            if (sha256(target).equals(MicrosoftIsoBot.expectedSha256, ignoreCase = true)) {
+                state = State.COMPLETE
+                downloaded = total
+                phase = "ESD sudah tersedia dan SHA-256 terverifikasi."
+                error = ""
+                return
+            }
+            if (!target.delete()) {
+                state = State.FAILED
+                error = "ESD lama memiliki checksum salah dan tidak dapat dihapus."
+                phase = "Pemulihan download gagal."
+                return
+            }
         }
 
         pauseRequested.set(false)
@@ -72,14 +108,32 @@ object ResumableEsdDownloader {
     /** Restores completed state when the verified-size ESD is present after app restart. */
     @Synchronized fun restoreCompletedIfPresent(context: Context) {
         if (state != State.IDLE) return
-        val file = File(WinDroidStorage.isoDir(context.applicationContext), "windows11-arm64.esd")
-        if (file.isFile && file.length() == MicrosoftIsoBot.expectedSize) {
-            total = MicrosoftIsoBot.expectedSize
+        val dir = WinDroidStorage.isoDir(context.applicationContext)
+        val file = File(dir, "windows11-arm64.esd")
+        val part = File(dir, "windows11-arm64.esd.part")
+        total = MicrosoftIsoBot.expectedSize
+
+        if (file.isFile && file.length() in 1 until total) {
+            // Preserve the larger partial copy so the next Start action resumes it.
+            if (!part.isFile || file.length() > part.length()) {
+                if (part.exists()) part.delete()
+                if (!file.renameTo(part)) {
+                    runCatching { file.copyTo(part, overwrite = true); file.delete() }
+                }
+            } else {
+                file.delete()
+            }
+        }
+
+        if (file.isFile && file.length() == total &&
+            runCatching { sha256(file).equals(MicrosoftIsoBot.expectedSha256, ignoreCase = true) }.getOrDefault(false)) {
             downloaded = file.length()
             speedBytesPerSecond = 0L
             error = ""
-            phase = "ESD selesai dan tersimpan."
+            phase = "ESD selesai dan SHA-256 terverifikasi."
             state = State.COMPLETE
+        } else if (file.exists() && file.length() == total) {
+            file.delete()
         }
     }
 
