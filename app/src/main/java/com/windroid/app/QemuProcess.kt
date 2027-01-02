@@ -151,15 +151,12 @@ object QemuProcess {
         // If no known display device exists, keep QEMU's machine-default display.
         args.addAll(listOf("-vnc", "127.0.0.1:0"))
 
-        // Use a host audio backend only when this QEMU build advertises it.
-        // Intel HDA has broad Windows driver support; unsupported audio is omitted
-        // rather than passing a backend that would abort VM startup.
-        val audioBackend = when {
-            audioHelp.contains("sdl") -> "sdl"
-            audioHelp.contains("alsa") -> "alsa"
-            audioHelp.contains("oss") -> "oss"
-            else -> null
-        }
+        // Android/Termux does not provide a reliable ALSA "default" PCM.
+        // Never select ALSA or OSS merely because the QEMU binary was compiled
+        // with those backends: doing so makes QEMU abort when the host device is
+        // unavailable. SDL is the only backend we may try on Android; otherwise
+        // omit the host audio devices so the VM can still boot without audio.
+        val audioBackend = if (audioHelp.contains("sdl")) "sdl" else null
         if (audioBackend != null && deviceHelp.contains("intel-hda") &&
             deviceHelp.contains("hda-output")) {
             args.addAll(listOf(
