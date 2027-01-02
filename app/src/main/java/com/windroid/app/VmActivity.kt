@@ -13,6 +13,7 @@ import android.view.inputmethod.InputMethodManager
 import android.widget.Button
 import android.widget.EditText
 import android.widget.LinearLayout
+import android.widget.TextView
 import android.text.TextWatcher
 import android.text.Editable
 
@@ -21,8 +22,19 @@ class VmActivity : Activity() {
     private lateinit var controls: LinearLayout
     private lateinit var keyboard: EditText
 
+    private fun updateAccelerationStatus() {
+        val status = findViewById<TextView>(R.id.vmAccelerationStatus)
+        val kvm = try {
+            NativeBridge.available && NativeBridge.kvmAvailable()
+        } catch (_: Throwable) {
+            false
+        }
+        status.text = if (kvm) "Akselerasi: KVM aktif" else "Akselerasi: TCG aktif (KVM tidak tersedia)"
+    }
+
     private fun startVm() {
         if (QemuProcess.isRunning()) {
+            updateAccelerationStatus()
             screen.connect()
             return
         }
@@ -30,6 +42,7 @@ class VmActivity : Activity() {
             val result = VmLauncher.start(applicationContext)
             runOnUiThread {
                 if (result.startsWith("Profil")) {
+                    updateAccelerationStatus()
                     android.os.Handler(mainLooper).postDelayed({ screen.connect() }, 1800)
                 } else {
                     AlertDialog.Builder(this)
@@ -53,7 +66,6 @@ class VmActivity : Activity() {
             View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN or
             View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION or
             View.SYSTEM_UI_FLAG_LAYOUT_STABLE
-        // Layar sampai ke area notch/punch-hole, jadi tidak ada garis hitam di samping.
         if (android.os.Build.VERSION.SDK_INT >= 28) {
             window.attributes = window.attributes.apply {
                 layoutInDisplayCutoutMode =
@@ -118,9 +130,6 @@ class VmActivity : Activity() {
             true
         }
 
-        // VM biasanya sudah dimulai oleh WindowsActivity sebelum layar ini dibuka;
-        // di sini cukup sambung lagi, atau mulai otomatis kalau belum jalan (mis.
-        // kembali ke layar ini setelah proses QEMU sempat berhenti).
         startVm()
     }
 
