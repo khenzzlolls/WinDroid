@@ -44,7 +44,7 @@ java = ["src/test/java", "src/test/kotlin"]
 resources = ["src/test/resources"]
 
 [android]
-namespace = "com.windroid"
+namespace = "com.windroid.app"
 compileSdk = 34
 minSdk = 29
 targetSdk = 34

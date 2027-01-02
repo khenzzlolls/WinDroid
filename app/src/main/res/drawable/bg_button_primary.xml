@@ -1,3 +1,12 @@
 <ripple xmlns:android="http://schemas.android.com/apk/res/android" android:color="#55FFFFFF">
-    <item><shape><gradient android:startColor="#FF5EE7FF" android:endColor="#FF8AA8FF" android:angle="0"/><corners android:radius="18dp"/></shape></item>
+    <item>
+        <selector>
+            <item android:state_enabled="false">
+                <shape><solid android:color="#FF5A6784"/><corners android:radius="16dp"/></shape>
+            </item>
+            <item>
+                <shape><gradient android:startColor="#FF7FE3FF" android:endColor="#FF8FAEFF"/><corners android:radius="16dp"/></shape>
+            </item>
+        </selector>
+    </item>
 </ripple>

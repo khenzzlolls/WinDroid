@@ -1,12 +1,17 @@
 <?xml version="1.0" encoding="utf-8"?>
-<ScrollView xmlns:android="http://schemas.android.com/apk/res/android" android:layout_width="match_parent" android:layout_height="match_parent" android:background="@color/app_background" android:fillViewport="true">
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android" android:layout_width="match_parent" android:layout_height="match_parent" android:background="@drawable/bg_wallpaper" android:fillViewport="true">
  <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:padding="28dp">
-  <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="PC Windows" android:textSize="28sp" android:textStyle="bold" android:textColor="@color/text_primary"/>
-  <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="5dp" android:text="Mesin virtual kamu" android:textSize="15sp" android:textColor="@color/text_muted"/>
-  <Button android:id="@+id/createVmButton" android:layout_width="match_parent" android:layout_height="58dp" android:layout_marginTop="24dp" android:background="@drawable/bg_button_primary" android:textColor="#FF07111F" android:text="＋  Buat VM Windows" android:textAllCaps="false" android:textStyle="bold"/>
-  <Button android:id="@+id/windowsLicenseButton" android:layout_width="match_parent" android:layout_height="54dp" android:layout_marginTop="12dp" android:background="@drawable/bg_button_secondary" android:textColor="@color/text_primary" android:text="Lisensi Windows &amp; akun Microsoft" android:textAllCaps="false"/>
-  <TextView android:id="@+id/vmEmptyText" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="22dp" android:padding="24dp" android:gravity="center" android:background="@drawable/bg_card" android:text="Belum ada mesin virtual.\nBuat VM Windows untuk memulai." android:textSize="15sp" android:textColor="@color/text_muted"/>
-  <LinearLayout android:id="@+id/vmListContainer" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:layout_marginTop="16dp"/>
-  <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="18dp" android:text="Optimasi sistem berjalan otomatis saat VM dinyalakan." android:textSize="13sp" android:textColor="@color/text_muted"/>
+  <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center_vertical">
+   <ImageView android:layout_width="48dp" android:layout_height="48dp" android:src="@drawable/ic_windows" android:contentDescription="PC"/>
+   <LinearLayout android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginStart="14dp" android:orientation="vertical">
+    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="PC Windows" android:textSize="28sp" android:textStyle="bold" android:textColor="@color/text_primary"/>
+    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Mesin virtual kamu" android:textSize="15sp" android:textColor="@color/text_muted"/>
+   </LinearLayout>
+  </LinearLayout>
+  <Button android:id="@+id/createVmButton" android:layout_width="match_parent" android:layout_height="58dp" android:layout_marginTop="20dp" android:background="@drawable/bg_button_primary" android:text="＋  Buat VM Windows" android:textAllCaps="false" android:textSize="16sp" android:textStyle="bold" android:textColor="@color/on_primary"/>
+  <Button android:id="@+id/windowsLicenseButton" android:layout_width="match_parent" android:layout_height="52dp" android:layout_marginTop="12dp" android:background="@drawable/bg_button_secondary" android:text="Lisensi Windows &amp; akun Microsoft" android:textAllCaps="false" android:textColor="@color/text_primary"/>
+  <TextView android:id="@+id/vmEmptyText" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="20dp" android:padding="28dp" android:gravity="center" android:background="@drawable/bg_card" android:text="Belum ada mesin virtual.\nBuat VM Windows untuk memulai." android:textSize="16sp" android:textColor="@color/text_muted"/>
+  <LinearLayout android:id="@+id/vmListContainer" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="16dp" android:orientation="vertical"/>
+  <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="12dp" android:text="Optimasi sistem berjalan otomatis saat VM dinyalakan." android:textSize="13sp" android:textColor="@color/text_muted"/>
  </LinearLayout>
 </ScrollView>
