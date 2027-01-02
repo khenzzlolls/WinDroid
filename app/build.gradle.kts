@@ -4,7 +4,7 @@ plugins {
 }
 
 android {
-    namespace = "com.windroid.app"
+    namespace = "com.windroid"
     compileSdk = 34
 
     defaultConfig {
