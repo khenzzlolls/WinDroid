@@ -44,7 +44,5 @@ if [[ -z "$CPP_LIB" ]]; then
   echo "C++ build completed but libwin_cpp.so was not found." >&2
   exit 1
 fi
-cp "$CPP_LIB" "$JNI_DIR/arm64-v8a/libwin_cpp.so"
-
 echo "Native outputs:"
 ls -lh "$JNI_DIR/arm64-v8a/libcore.so" "$JNI_DIR/arm64-v8a/libwin_cpp.so"
