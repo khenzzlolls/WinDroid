@@ -9,12 +9,11 @@ import kotlin.math.min
 
 object VmLauncher {
     private fun fallbackGuestRamMb(totalMb: Long, availableMb: Long): Long {
-        if (totalMb < 3000L || availableMb < 1024L) return 0L
-        // Sisakan 1 GiB untuk Android dan aplikasi host. Beri VM hingga 35%
-        // RAM fisik, maksimum 2 GiB; jangan memaksa alokasi jika RAM bebas terlalu rendah.
-        if (availableMb < 2048L) return 0L
-        val budget = min(availableMb - 1024L, (totalMb * 35L) / 100L)
-        return budget.coerceIn(1024L, 2048L)
+        if (totalMb < 3000L || availableMb < 2048L) return 0L
+        // Keep 1.5 GiB available to Android and cap the guest at 1.5 GiB.
+        // This is deliberately conservative for TCG on phones with 4-6 GiB RAM.
+        val budget = min(availableMb - 1536L, (totalMb * 30L) / 100L)
+        return budget.coerceIn(1024L, 1536L)
     }
 
     fun start(context: Context): String {
@@ -110,8 +109,9 @@ object VmLauncher {
             return "RAM bebas terlalu sedikit untuk menjalankan VM (bebas $availableMb MB dari $totalMb MB). Tutup aplikasi berat lalu coba lagi."
         }
         // HP 8 core: 4 vCPU. Selain itu 2 vCPU (Windows 11 butuh minimal 2 core).
-        val hostCores = Runtime.getRuntime().availableProcessors()
-        val cpus = if (hostCores >= 8) 4 else 2
+        // TCG is CPU-intensive: two vCPUs are a safer default on Android.
+        // Increasing vCPU count can make the host slower and raise memory pressure.
+        val cpus = 2
         val profileName = "Otomatis"
         val pcDir = WinDroidStorage.pcDir(context)
         val freeBytes = StatFs(pcDir.absolutePath).availableBytes
