@@ -265,23 +265,18 @@ fn text(env: &mut JNIEnv, s: &JString) -> Option<String> {
     env.get_string(s).ok().map(Into::into)
 }
 
-/// Compute a conservative guest RAM budget from Android's live memory report.
-/// Keep headroom for Android, QEMU, VNC and native graphics buffers.
+/// Compute the guest RAM budget from Android's live memory report.
+/// Loose limits so 4-6 GB phones can try to boot the VM.
 fn recommended_guest_ram_mb(total_mb: i32, available_mb: i32) -> i32 {
     let total = i64::from(total_mb.max(0));
     let available = i64::from(available_mb.max(0));
-    if total < 3000 || available < 2048 {
+    if total < 3000 || available < 1024 {
         return 0;
     }
-    // Keep at least 1.5 GiB available to Android and other host processes.
-    let reserve: i64 = 1536;
-    let by_available = available - reserve;
-    // Parenthesize the percentage before division. Otherwise the conditional
-    // expression can apply division to only one branch and corrupt the budget.
-    let percent: i64 = 20;
-    let by_total = (total * percent) / 100;
-    let budget = by_available.min(by_total);
-    if budget < 768 { 0 } else { budget.min(1536) as i32 }
+    // 30% of physical RAM, keeping 512 MB for the host; 768..=1536 MB.
+    let by_available = available - 512;
+    let by_total = (total * 30) / 100;
+    by_available.min(by_total).clamp(768, 1536) as i32
 }
 
 #[no_mangle]
@@ -300,12 +295,13 @@ mod resource_policy_tests {
 
     #[test]
     fn ram_budget_uses_percentage_of_total_memory() {
-        assert_eq!(recommended_guest_ram_mb(4096, 3000), 819);
+        assert_eq!(recommended_guest_ram_mb(4096, 3000), 1228);
     }
 
     #[test]
     fn ram_budget_respects_available_memory_reserve() {
-        assert_eq!(recommended_guest_ram_mb(4096, 2000), 0);
+        assert_eq!(recommended_guest_ram_mb(4096, 1000), 0);
+        assert_eq!(recommended_guest_ram_mb(4096, 1400), 888);
     }
 
     #[test]
